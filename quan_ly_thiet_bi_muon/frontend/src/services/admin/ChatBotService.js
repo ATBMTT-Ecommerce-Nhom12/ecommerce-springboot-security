@@ -3,7 +3,8 @@ import { getToken } from "./AuthService";
 
 class ChatBotService {
   constructor() {
-    this.API_URL = "http://localhost:8080/thietbi247/api";
+    this.API_URL =
+      import.meta.env.VITE_API_BASE_URL || "http://localhost:8081/thietbi247/api";
   }
 
   // Gửi tin nhắn text

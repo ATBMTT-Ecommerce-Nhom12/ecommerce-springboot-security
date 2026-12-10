@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaUserCheck, FaUserTimes } from 'react-icons/fa';
 import { getApprovalsByType, updateApprovalStatus } from '../../services/admin/approvalService';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 const AdminApproval = () => {
   const [approvals, setApprovals] = useState([]);
@@ -111,9 +112,9 @@ const AdminApproval = () => {
                     <tr key={req.id} className="border-t hover:bg-gray-50 transition">
                       <td className="px-4 py-3">{req.user?.userName || '—'}</td>
                       <td className="px-4 py-3">
-                        {req.device?.image ? (
+                        {sanitizeSafeUrl(req.device?.image) ? (
                           <img
-                            src={req.device.image}
+                            src={sanitizeSafeUrl(req.device.image)}
                             alt={req.device.productName}
                             className="w-16 h-16 rounded object-cover border"
                           />

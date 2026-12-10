@@ -5,6 +5,7 @@ import {
 } from "react-icons/fa";
 import ErrorReportService from "../../services/user/ErrorReportSevice";
 import UserService from "../../services/admin/UserService";
+import { sanitizeSafeUrl } from "../../utils/sanitizeHtml";
 
 const AdminSettings = () => {
   const [reports, setReports] = useState([]);
@@ -104,7 +105,7 @@ const AdminSettings = () => {
                   {/* Thiết bị */}
                   <td className="px-4 py-4 font-medium flex items-center gap-3">
                     <img
-                      src={report.image || "/no-image.png"}
+                      src={sanitizeSafeUrl(report.image, "/no-image.png")}
                       alt="device"
                       className="w-10 h-10 rounded-lg object-cover border border-gray-200 shadow-sm"
                     />

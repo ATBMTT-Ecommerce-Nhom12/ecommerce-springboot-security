@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { FaRobot, FaTimes, FaPaperPlane, FaImage } from 'react-icons/fa';
 import ChatBotService from '../../services/admin/ChatBotService';
+import { sanitizeChatHtml, sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 class ChatBotWidget extends Component {
   state = {
@@ -114,9 +115,9 @@ class ChatBotWidget extends Component {
                   }`}
                 >
                   {/* Ảnh */}
-                  {msg.image && (
+                  {msg.image && sanitizeSafeUrl(msg.image, '', { allowBlob: true }) && (
                     <img
-                      src={msg.image}
+                      src={sanitizeSafeUrl(msg.image, '', { allowBlob: true })}
                       alt='uploaded'
                       className='max-w-[150px] max-h-[150px] rounded-lg object-cover'
                     />
@@ -131,7 +132,11 @@ class ChatBotWidget extends Component {
                     }`}
                   >
                     {msg.from === 'bot' ? (
-                      <div dangerouslySetInnerHTML={{ __html: msg.text }} />
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeChatHtml(msg.text),
+                        }}
+                      />
                     ) : (
                       msg.text
                     )}
@@ -156,6 +161,7 @@ class ChatBotWidget extends Component {
               <input
                 type='text'
                 placeholder='Nhập tin nhắn...'
+                maxLength={1000}
                 value={input}
                 onChange={(e) => this.setState({ input: e.target.value })}
                 onKeyDown={this.handleKeyDown}
