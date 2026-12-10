@@ -1,0 +1,15 @@
+﻿=== [BEFORE] FRONTEND VITE HTTP HEADERS (GET http://127.0.0.1:5173/) ===
+StatusCode: 200
+  Vary: Origin
+  Connection: keep-alive
+  Keep-Alive: timeout=5
+  Content-Length: 2010
+  Cache-Control: no-cache
+  Content-Type: text/html
+  Date: Thu, 10 Dec 2026 10:01:33 GMT
+  ETag: W/"7da-TiJzXU1IXpwWBfjwbL0U+4ZD5Pk"
+  Content-Security-Policy present?: False
+  X-Frame-Options present?: False
+  X-Content-Type-Options present?: False
+  Referrer-Policy present?: False
+  Permissions-Policy present?: False
