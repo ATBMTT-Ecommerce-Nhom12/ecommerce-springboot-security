@@ -30,6 +30,7 @@ public class CategoryService {
     CategoryMapper mapper;
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     public CategoryReponse createCategory(CategoryCreatResquest resquest) {
         Category category = mapper.toCategory(resquest);
         category.setUpdated_at(LocalDateTime.now());
@@ -57,7 +58,7 @@ public class CategoryService {
         repository.deleteAll();
     }
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     public CategoryReponse getCategory(String id) {
         Category category = repository.findById(id).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTS));
         return mapper.toCategoryReponse(category);

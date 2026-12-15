@@ -15,6 +15,9 @@ spring:
 
   jpa:
     show-sql: true
+    # Bound joins along the bidirectional borrow, history and approval associations.
+    properties:
+      hibernate.max_fetch_depth: 2
     hibernate:
       ddl-auto: update
 
@@ -24,5 +27,5 @@ server:
     context-path: /thietbi247
 
 jwt:
-  signer_key: "RQgYbW4isolFJRmxEhJJDSmW3mgZ9Qmg1CNpnMnzwQTmsSc0WWBxH7NuY8Q40DR6"
+  signer_key: ${JWT_SIGNER_KEY:}
 
