@@ -1,0 +1,28 @@
+[INFO] Compiling 141 source files with javac [debug release 17] to target/classes
+[INFO] Compiling 6 source files with javac [debug release 17] to target/test-classes
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.444 s -- in com.thietbi247.backend.access.JwtAccessTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.959 s -- in com.thietbi247.backend.access.AccessControlRegressionTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.884 s -- in com.thietbi247.backend.access.UrlAuthorizationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.153 s -- in com.thietbi247.backend.access.ConcurrentDecisionTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.909 s -- in com.thietbi247.backend.access.OwnershipTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.936 s -- in com.thietbi247.backend.BackendApplicationTests
+[INFO] Tests run: 74, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.784 s
+[INFO] Finished at: 2026-12-15T21:00:43+07:00
+
+> vite-react-tailwind-starter@0.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 2081 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       1.82 kB │ gzip:   0.62 kB
+dist/assets/macbook-CkydLHt9.jpg     41.53 kB
+dist/assets/dienthoai-B-9PUx2A.jpg   46.84 kB
+dist/assets/apple-DwfYrgmn.jpg      179.70 kB
+dist/assets/index-D2az7Yq3.css       47.28 kB │ gzip:   8.02 kB
+dist/assets/index-ZVbPJ1jt.js       479.14 kB │ gzip: 142.03 kB
+✓ built in 4.99s
