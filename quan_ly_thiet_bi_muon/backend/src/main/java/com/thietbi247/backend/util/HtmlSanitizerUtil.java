@@ -134,7 +134,7 @@ public final class HtmlSanitizerUtil {
             if ("a".equals(tagName)) {
                 String safeHref = extractSafeHref(attrs);
                 if (safeHref.isEmpty()) {
-                    matcher.appendReplacement(result, "<span>");
+                    matcher.appendReplacement(result, "<a>");
                 } else {
                     String escapedHref = safeHref.replace("\"", "&quot;");
                     matcher.appendReplacement(result,

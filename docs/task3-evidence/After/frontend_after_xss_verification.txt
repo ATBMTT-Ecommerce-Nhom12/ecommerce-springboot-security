@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-16T11:02:35.710Z",
+  "rawPayloads": [
+    "<img src=x onerror=\"window.__xss.push('img-onerror')\">",
+    "<svg onload=\"window.__xss.push('svg-onload')\"></svg>",
+    "<script>window.__xss.push(\"script\")</script>",
+    "<a href=\"javascript:window.__xss.push('js-uri')\">Click evil</a>",
+    "<p><strong>Luu y:</strong> <a href=\"https://thietbi247.vn/help\">Tai lieu</a></p>"
+  ],
+  "sanitizedHtml": "\n\n\n<a>Click evil</a>\n<p><strong>Luu y:</strong> <a href=\"https://thietbi247.vn/help\" target=\"_blank\" rel=\"noopener noreferrer\">Tai lieu</a></p>",
+  "xssTriggeredCount": 0,
+  "hasScriptTag": false,
+  "hasImgTag": false,
+  "hasSvgTag": false,
+  "anchors": [
+    {
+      "text": "Click evil",
+      "href": null,
+      "rel": null,
+      "target": null
+    },
+    {
+      "text": "Tai lieu",
+      "href": "https://thietbi247.vn/help",
+      "rel": "noopener noreferrer",
+      "target": "_blank"
+    }
+  ]
+}
