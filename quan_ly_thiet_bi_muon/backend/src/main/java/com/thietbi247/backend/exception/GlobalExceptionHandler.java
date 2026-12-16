@@ -2,56 +2,77 @@ package com.thietbi247.backend.exception;
 
 import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.dto.responsitory.ApiResponse;
-import lombok.Builder;
-import org.apache.tomcat.websocket.AuthenticationException;
+import com.thietbi247.backend.security.SecurityAuditLogger;
+import com.thietbi247.backend.security.SecurityAuditLogger.SecurityEventType;
+import com.thietbi247.backend.security.SecurityAuditLogger.Severity;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
 
-@Builder
 @ControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final SecurityAuditLogger securityAuditLogger;
+
     @ExceptionHandler(value = AppException.class)
-    ResponseEntity<ApiResponse> handleAppException(AppException exception) {
+    ResponseEntity<ApiResponse<?>> handleAppException(AppException exception) {
         ErrorCode error = exception.getError();
-        ApiResponse apiResponse = ApiResponse.builder()
+        ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(error.getCode())
                 .message(error.getMessage())
                 .status(error.getStatus())
                 .timestamp(LocalDateTime.now())
                 .build();
 
-        return ResponseEntity.badRequest().body(apiResponse);
+        return ResponseEntity.status(error.getStatus()).body(apiResponse);
     }
 
+    @ExceptionHandler(value = {AuthorizationDeniedException.class, AccessDeniedException.class})
+    ResponseEntity<ApiResponse<?>> handleAuthorizationDeniedException(Exception exception) {
+        securityAuditLogger.logCurrentRequest(
+                SecurityEventType.ACCESS_DENIED,
+                Severity.HIGH,
+                "Method security denied access: " + exception.getMessage()
+        );
 
-    @ExceptionHandler(value = AuthorizationDeniedException.class)
-    ResponseEntity<ApiResponse> handleAuthorizationDeniedException(AuthorizationDeniedException exception) {
         ErrorCode error = ErrorCode.UNAUTHORIZED;
-        ApiResponse apiResponse = ApiResponse.builder()
+        ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(error.getCode())
                 .message(error.getMessage())
                 .status(error.getStatus())
                 .timestamp(LocalDateTime.now())
                 .build();
-        return ResponseEntity.badRequest().body(apiResponse);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiResponse);
     }
 
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    ResponseEntity<ApiResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-        String errorKey = exception.getBindingResult().getFieldError().getDefaultMessage();
+    ResponseEntity<ApiResponse<?>> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+        FieldError fieldError = exception.getBindingResult().getFieldError();
+        String errorKey = fieldError != null ? fieldError.getDefaultMessage() : null;
+        String fieldName = fieldError != null ? fieldError.getField() : "unknown";
+
+        securityAuditLogger.logCurrentRequest(
+                SecurityEventType.VALIDATION_FAILURE,
+                Severity.MEDIUM,
+                "Input validation rejected field=" + fieldName + " rule=" + errorKey
+        );
+
         ErrorCode errorCode;
         try {
-            errorCode = ErrorCode.valueOf(errorKey);//Nếu message thì map sang enum
+            errorCode = errorKey != null ? ErrorCode.valueOf(errorKey) : ErrorCode.INVALID_REQUEST;
         } catch (IllegalArgumentException e) {
             errorCode = ErrorCode.INVALID_REQUEST;
         }
-        ApiResponse response = ApiResponse.builder()
+        ApiResponse<?> response = ApiResponse.builder()
                 .code(errorCode.getCode())
                 .message(errorCode.getMessage())
                 .status(errorCode.getStatus())
@@ -60,7 +81,4 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(response);
     }
-
-
-
 }

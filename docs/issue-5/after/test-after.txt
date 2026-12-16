@@ -1,0 +1,27 @@
+# Issue #5 - After Verification Test Output
+# Captured on: 2026-12-16 20:18:08 +07:00
+# Branch: feat/txt-test-logs
+# Command: .\mvnw.cmd test
+
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.thietbi247.backend.BackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.thietbi247.backend.security.BusinessFlowRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.thietbi247.backend.security.PathHardeningAndActuatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.175 s
+[INFO] Running com.thietbi247.backend.security.SecurityAuditLoggingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.172 s
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.208 s
+[INFO] Finished at: 2026-12-16T20:18:08+07:00
+[INFO] ------------------------------------------------------------------------

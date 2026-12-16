@@ -6,7 +6,7 @@ spring:
 
   ai:
     openai:
-      api-key: ${GEMINI_KEY}
+      api-key: ${GEMINI_KEY:}
       chat:
         base-url: https://generativelanguage.googleapis.com
         completions-path: /v1beta/openai/chat/completions
@@ -26,3 +26,19 @@ server:
 jwt:
   signer_key: "RQgYbW4isolFJRmxEhJJDSmW3mgZ9Qmg1CNpnMnzwQTmsSc0WWBxH7NuY8Q40DR6"
 
+# Safe file storage root directory for Path.normalize() containment checks
+app:
+  storage:
+    base-dir: ${APP_STORAGE_DIR:./uploads}
+
+# Spring Boot Actuator hardening (Issue #5)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+        exclude: env,beans,heapdump,threaddump,mappings,configprops,shutdown
+  endpoint:
+    health:
+      show-details: when_authorized
+      roles: ADMIN
