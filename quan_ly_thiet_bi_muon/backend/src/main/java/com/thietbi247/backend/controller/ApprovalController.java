@@ -8,6 +8,7 @@ import com.thietbi247.backend.dto.responsitory.ApprovalResponse;
 import com.thietbi247.backend.mapper.ApprovalMapper;
 import com.thietbi247.backend.service.ApprovalService;
 import com.thietbi247.backend.util.ApiResponseUtil;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -43,7 +44,7 @@ public class ApprovalController {
 //    }
 
     @PutMapping
-    public  ResponseEntity<ApprovalResponse> updateApproval(@RequestBody ApprovalUpdateRequest request){
+    public  ResponseEntity<ApprovalResponse> updateApproval(@Valid @RequestBody ApprovalUpdateRequest request){
         ApprovalResponse data = service.updateApproval(request);
         return ApiResponseUtil.success(data, SuccessCode.APPROVAL_UPDATED);
     }

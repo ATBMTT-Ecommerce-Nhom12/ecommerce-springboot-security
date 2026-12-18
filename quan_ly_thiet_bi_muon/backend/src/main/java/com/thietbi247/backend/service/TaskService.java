@@ -14,6 +14,7 @@ import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.TaskHistoryMapper;
 import com.thietbi247.backend.mapper.TaskMapper;
 import com.thietbi247.backend.repository.*;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -73,6 +74,7 @@ public class TaskService {
                 new  AppException(ErrorCode.ERROR_REPORT_NOT_EXISTS));
 
         Task task = mapper.toTask(request);
+        task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         task.setAssignedBy(assignedBy);
         task.setTechnician(assignedTo);
         task.setErrorReport(report);
@@ -135,6 +137,7 @@ public class TaskService {
                 new  AppException(ErrorCode.TASK_NOT_EXISTS));
 
         mapper.updateTask(task,request);
+        task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         repository.save(task);
 
         TaskHistory taskHistory = historyMapper.toTaskHistory(task);

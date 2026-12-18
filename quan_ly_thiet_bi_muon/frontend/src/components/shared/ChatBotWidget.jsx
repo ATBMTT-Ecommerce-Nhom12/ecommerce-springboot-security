@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { FaRobot, FaTimes, FaPaperPlane, FaImage } from 'react-icons/fa';
 import ChatBotService from '../../services/admin/ChatBotService';
+import { sanitizeChatHtml, sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 class ChatBotWidget extends Component {
   state = {
@@ -67,10 +68,15 @@ class ChatBotWidget extends Component {
       }));
     } catch (error) {
       console.error('❌ Gửi chatbot thất bại:', error);
+      const status = error?.response?.status;
+      const errMsg =
+        status === 400
+          ? '⚠️ Tin nhắn bị bộ lọc bảo mật từ chối vì chứa nội dung/mã không hợp lệ (HTTP 400).'
+          : '❌ Lỗi khi gửi tin nhắn.';
       this.setState((prev) => ({
         messages: [
           ...prev.messages,
-          { from: 'bot', text: '❌ Lỗi khi gửi tin nhắn.' },
+          { from: 'bot', text: errMsg },
         ],
         loading: false,
       }));
@@ -114,9 +120,9 @@ class ChatBotWidget extends Component {
                   }`}
                 >
                   {/* Ảnh */}
-                  {msg.image && (
+                  {msg.image && sanitizeSafeUrl(msg.image, '', { allowBlob: true }) && (
                     <img
-                      src={msg.image}
+                      src={sanitizeSafeUrl(msg.image, '', { allowBlob: true })}
                       alt='uploaded'
                       className='max-w-[150px] max-h-[150px] rounded-lg object-cover'
                     />
@@ -131,7 +137,11 @@ class ChatBotWidget extends Component {
                     }`}
                   >
                     {msg.from === 'bot' ? (
-                      <div dangerouslySetInnerHTML={{ __html: msg.text }} />
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeChatHtml(msg.text),
+                        }}
+                      />
                     ) : (
                       msg.text
                     )}
@@ -156,6 +166,7 @@ class ChatBotWidget extends Component {
               <input
                 type='text'
                 placeholder='Nhập tin nhắn...'
+                maxLength={1000}
                 value={input}
                 onChange={(e) => this.setState({ input: e.target.value })}
                 onKeyDown={this.handleKeyDown}

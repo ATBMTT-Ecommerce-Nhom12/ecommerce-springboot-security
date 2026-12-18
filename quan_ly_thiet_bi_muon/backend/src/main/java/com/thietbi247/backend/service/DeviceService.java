@@ -8,6 +8,7 @@ import com.thietbi247.backend.entity.Device;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.DeviceMapper;
 import com.thietbi247.backend.repository.DeviceRepository;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,10 @@ public class DeviceService {
     @PreAuthorize("hasRole('ADMIN')")
     public DeviceResponse createDevice(DeviceCreatRequest request) {
         Device device = mapper.toDevice(request);
+        device.setProductName(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getProductName()));
+        device.setDescription(HtmlSanitizerUtil.sanitizePlainText(request.getDescription()));
+        device.setStatus(HtmlSanitizerUtil.sanitizePlainText(request.getStatus()));
+        device.setImage(HtmlSanitizerUtil.sanitizeUrl(request.getImage()));
         repository.save(device);
         return mapper.toDeviceResponse(device);
     }
@@ -59,6 +64,10 @@ public class DeviceService {
                 new AppException(ErrorCode.DEVICE_NOT_EXISTS));
 
         mapper.updateDevice(device, request);
+        device.setProductName(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getProductName()));
+        device.setDescription(HtmlSanitizerUtil.sanitizePlainText(request.getDescription()));
+        device.setStatus(HtmlSanitizerUtil.sanitizePlainText(request.getStatus()));
+        device.setImage(HtmlSanitizerUtil.sanitizeUrl(request.getImage()));
         repository.save(device);
     }
 

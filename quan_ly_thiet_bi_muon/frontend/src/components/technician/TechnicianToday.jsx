@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TaskService from "../../services/technician/DashboardService";
 import { FaTools } from "react-icons/fa";
+import { sanitizeSafeUrl } from "../../utils/sanitizeHtml";
 
 const TaskInProgress = () => {
   const [tasks, setTasks] = useState([]);
@@ -102,7 +103,7 @@ const TaskInProgress = () => {
                     >
                       <td className="px-4 py-3 flex items-center gap-3">
                         <img
-                          src={task.image}
+                          src={sanitizeSafeUrl(task.image, "/no-image.png")}
                           alt={task.productName}
                           className="w-16 h-16 object-cover rounded-xl border"
                         />

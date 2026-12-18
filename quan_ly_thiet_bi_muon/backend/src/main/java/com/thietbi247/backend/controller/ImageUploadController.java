@@ -21,7 +21,7 @@ public class ImageUploadController {
             String imageUrl = cloudinaryService.uploadFile(file);
             return ResponseEntity.ok(imageUrl);
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Upload failed: " + e.getMessage());
+            return ResponseEntity.status(500).body("Upload failed");
         }
     }
 }

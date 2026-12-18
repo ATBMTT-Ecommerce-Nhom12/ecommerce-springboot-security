@@ -10,6 +10,7 @@ import com.thietbi247.backend.entity.*;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.ErrorReportMapper;
 import com.thietbi247.backend.repository.*;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -65,6 +66,7 @@ public class ErrorReportService {
                 new AppException(ErrorCode.DEVICE_NOT_EXISTS));
 
         ErrorReport errorReport = mapper.toErrorReport(request);
+        errorReport.setDescription(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getDescription()));
         errorReport.setRequestBorrow(requestBorrow);
         errorReport.setUser(user);
         errorReport.setErrorDate(LocalDateTime.now());

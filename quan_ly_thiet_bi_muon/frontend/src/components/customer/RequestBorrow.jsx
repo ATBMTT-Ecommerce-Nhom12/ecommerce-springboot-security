@@ -1,6 +1,7 @@
 // pages/RequestBorrowPage.jsx
 import React, { useEffect, useState } from 'react';
 import { getMyRequestBorrows } from '../../services/user/RequestBorrowService';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 import { format } from 'date-fns';
 import viLocale from 'date-fns/locale/vi';
 import { FaClock, FaCheckCircle, FaTimesCircle, FaArrowDown } from 'react-icons/fa';
@@ -75,9 +76,9 @@ import { FaClock, FaCheckCircle, FaTimesCircle, FaArrowDown } from 'react-icons/
                   <td className="px-5 py-4">
                     {item.device ? (
                       <div className="flex items-center space-x-2">
-                        {item.device.image && (
+                        {item.device.image && sanitizeSafeUrl(item.device.image.startsWith('http') || item.device.image.startsWith('/') ? item.device.image : `/images/${item.device.image}`) && (
                           <img
-                            src={item.device.image.startsWith('http') ? item.device.image : `/images/${item.device.image}`}
+                            src={sanitizeSafeUrl(item.device.image.startsWith('http') || item.device.image.startsWith('/') ? item.device.image : `/images/${item.device.image}`)}
                             alt={item.device.productName}
                             className="w-10 h-10 rounded-lg object-cover"
                           />
