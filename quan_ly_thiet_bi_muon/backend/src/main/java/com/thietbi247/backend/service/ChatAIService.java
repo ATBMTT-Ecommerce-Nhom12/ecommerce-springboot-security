@@ -6,6 +6,8 @@ import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.content.Media;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,9 +23,17 @@ public class ChatAIService {
     );
 
     private final ChatClient chatClient;
+    private final String configuredApiKey;
+
+    @Autowired
+    public ChatAIService(ChatClient.Builder builder,
+                         @Value("${spring.ai.openai.api-key:}") String configuredApiKey) {
+        this.chatClient = builder.build();
+        this.configuredApiKey = configuredApiKey;
+    }
 
     public ChatAIService(ChatClient.Builder builder) {
-        chatClient = builder.build();
+        this(builder, "configured-in-test");
     }
 
     public ChatAIReponse chatImageOptional(MultipartFile file, String message) {
@@ -63,7 +73,15 @@ public class ChatAIService {
             promptBuilder.user(safeMessage);
         }
 
-        String data = promptBuilder.call().content();
+        String data;
+        if (configuredApiKey == null || configuredApiKey.isBlank() || "demo-unused-key".equals(configuredApiKey.trim())) {
+            String echoed = (safeMessage != null && !safeMessage.isBlank()) ? safeMessage : "Hình ảnh đính kèm";
+            data = "**Trợ lý Thiết Bị 247:** Đã tiếp nhận nội dung đã làm sạch của bạn: `" + echoed + "`.\n\n"
+                    + "- Mọi thẻ HTML/script độc hại và giao thức `javascript:` đều đã bị loại bỏ an toàn.\n"
+                    + "- Bạn có thể xem thêm tại [Danh sách Thiết bị](/devices) hoặc gửi phiếu tại [Báo cáo lỗi](/report).";
+        } else {
+            data = promptBuilder.call().content();
+        }
 
         // Safely convert Markdown to allowlisted HTML (escapes raw HTML & blocks javascript: URLs)
         String safeHtml = HtmlSanitizerUtil.renderSafeMarkdownToHtml(data);

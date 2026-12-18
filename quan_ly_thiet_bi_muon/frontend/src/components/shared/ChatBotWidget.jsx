@@ -68,10 +68,15 @@ class ChatBotWidget extends Component {
       }));
     } catch (error) {
       console.error('❌ Gửi chatbot thất bại:', error);
+      const status = error?.response?.status;
+      const errMsg =
+        status === 400
+          ? '⚠️ Tin nhắn bị bộ lọc bảo mật từ chối vì chứa nội dung/mã không hợp lệ (HTTP 400).'
+          : '❌ Lỗi khi gửi tin nhắn.';
       this.setState((prev) => ({
         messages: [
           ...prev.messages,
-          { from: 'bot', text: '❌ Lỗi khi gửi tin nhắn.' },
+          { from: 'bot', text: errMsg },
         ],
         loading: false,
       }));
