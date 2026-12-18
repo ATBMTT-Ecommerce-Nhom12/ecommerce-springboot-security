@@ -73,6 +73,8 @@ public class TaskService {
         ErrorReport report = errorReportRepository.findById(request.getErrorReportId()).orElseThrow(() ->
                 new  AppException(ErrorCode.ERROR_REPORT_NOT_EXISTS));
 
+        // [BEFORE - CODE CŨ]: Task task = mapper.toTask(request); (chưa lọc XSS trường note khi giao việc)
+        // [AFTER - ĐÃ FIX]: Làm sạch note qua HtmlSanitizerUtil.sanitizePlainText
         Task task = mapper.toTask(request);
         task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         task.setAssignedBy(assignedBy);
@@ -136,6 +138,8 @@ public class TaskService {
         Task task = repository.findById(request.getId()).orElseThrow(() ->
                 new  AppException(ErrorCode.TASK_NOT_EXISTS));
 
+        // [BEFORE - CODE CŨ]: mapper.updateTask(task,request); (chưa lọc XSS trường note khi cập nhật)
+        // [AFTER - ĐÃ FIX]: Làm sạch note trước khi lưu Task & TaskHistory
         mapper.updateTask(task,request);
         task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         repository.save(task);

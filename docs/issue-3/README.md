@@ -20,14 +20,16 @@
 
 ## 2. Tra cứu và phân tích CVE tham chiếu (2024–2026, CWE-79 / CWE-16)
 
+*(Đồng bộ đầy đủ với Kế hoạch nhóm và Báo cáo tổng hợp 48 trang)*
+
 | Mã CVE | Ngày công bố | Điểm CVSS | Mã CWE | Nguyên nhân gốc rễ (Root Cause) | Cơ chế bản vá chuẩn & Áp dụng vào `ThietBi247` |
 | --- | --- | --- | --- | --- | --- |
-| **CVE-2026-22732** | 19/02/2026 | **6.5** (Medium) | CWE-16 / CWE-79 | Spring Security không ghi đầy đủ các tiêu đề bảo mật HTTP trên một số nhánh phản hồi sớm/lỗi, khiến trình duyệt thiếu lớp bảo vệ `Content-Security-Policy` và `X-Frame-Options`. | Xây dựng `SecurityHeadersFilter` (`OncePerRequestFilter`) đặt trước `HeaderWriterFilter` để ghi cưỡng bức bộ 7 Security Headers & CSP trên **mọi** phản hồi (`200`, `400`, `401`, `403`, `500`). |
-| **CVE-2025-66021** | 26/11/2025 | **7.5** (High) | CWE-79 | Thư viện lọc HTML phía client bị vượt qua khi gặp các thẻ nhúng/sự kiện biến thể nếu chỉ lọc đơn lớp hoặc cấu hình thẻ quá rộng. | Cập nhật `dompurify` mới nhất trên React kết hợp cấu hình `SAFE_CHAT_CONFIG` cấm tuyệt đối `script`, `img`, `svg`, `iframe`, `style`, `srcdoc` và gắn hook `afterSanitizeAttributes` kiểm tra URL. |
-| **CVE-2024-47875** | 10/10/2024 | **8.3** (High) | CWE-79 | Lỗi DOM/Stored XSS khi bộ chuyển đổi Markdown/HTML xử lý chuỗi lồng nhau và gán trực tiếp kết quả vào DOM mà không khóa các thẻ nguy hiểm. | Áp dụng phòng thủ hai lớp (Defense-in-Depth): lọc Markdown -> HTML an toàn từ Backend (`ChatAIService`) **và** lọc lại bằng `DOMPurify` tại `ChatBotWidget.jsx` trước `dangerouslySetInnerHTML`. |
-| **CVE-2025-24964** | 03/02/2025 | **8.1** (High) | CWE-16 / CWE-346 | Máy chủ phát triển/giao diện Vite thiếu kiểm soát nguồn gốc và tiêu đề bảo mật khi trình duyệt truy cập chéo nguồn. | Nâng cấp Vite `7.3.x`, cấu hình cứng 5 Security Headers trong `vite.config.mjs`, bổ sung thẻ `<meta http-equiv="Content-Security-Policy">` trong `index.html` và siết chặt CORS allowlist ở Backend. |
-| **CVE-2025-41242** | 21/08/2025 | **5.9** (Medium) | CWE-16 / CWE-79 | Sai lệch ánh xạ đường dẫn tĩnh/API trong ứng dụng Spring Web dẫn đến nguy cơ bỏ sót kiểm soát bảo mật hoặc phản xạ nội dung không mong muốn. | Tách biệt rõ endpoint công khai và quản trị trong `SecurityConfig`, tắt Whitelabel Error / stacktrace trong `application.yaml` và chuẩn hóa phản hồi JSON với `X-Content-Type-Options: nosniff`. |
-| **CVE-2024-38821** | 28/10/2024 | **8.1** (High) | CWE-16 / CWE-284 | Cấu hình chuỗi bộ lọc bảo mật chưa chặt chẽ cho tài nguyên/điểm cuối hệ thống như `/actuator/**`. | Khóa truy cập `/actuator/**` trong `SecurityConfig` và đặt `management.endpoints.web.exposure.exclude: "*"` trong `application.yaml`. |
+| **CVE-2026-59411** | 19/11/2026 | **9.1** (Critical) | CWE-306 | Cơ chế tự động cấu hình Cloud Foundry của Spring Boot vô hiệu hóa bảo mật servlet mặc định cho các endpoint Spring Boot Actuator. | Vô hiệu hóa Actuator exposure (`exclude: "*"`) trong `application.yaml` và khóa tường minh `.requestMatchers("/actuator/**").denyAll()` trong `SecurityFilterChain`. |
+| **CVE-2026-40976** | 28/04/2026 | **9.1** (Critical) | CWE-862 | Vượt qua phân quyền (Authorization Bypass) đối với điểm cuối Actuator khi ứng dụng chỉ dựa vào cấu hình mặc định. | Không phụ thuộc auto-configuration mặc định; khai báo tường minh quy tắc bảo vệ trên `SecurityFilterChain` và khóa Actuator. |
+| **CVE-2026-22732** | 19/03/2026 | **8.6** (High/Crit) | CWE-693 / CWE-16 | `HeaderWriterFilter` dùng `OnCommittedResponseWrapper` ghi header trễ, dẫn đến bỏ sót Security Headers (`X-Frame-Options`, `nosniff`, `Cache-Control`) khi HTTP Response commit sớm. | Xây dựng `SecurityHeadersFilter` (`OncePerRequestFilter`) gắn trước `HeaderWriterFilter` để nạp chủ động bộ 7 Security Headers & CSP ngay đầu request. |
+| **CVE-2026-41845** | 08–09/06/2026 | **7.1** (High) | CWE-79 | Hàm thoát chuỗi `JavaScriptUtils.javaScriptEscape()` của Spring Framework không thoát ký tự backtick và nội suy `${...}` trong JavaScript Template Literals. | Không nội suy dữ liệu người dùng vào JS/HTML; làm sạch đầu vào qua `HtmlSanitizerUtil` và khóa `Content-Security-Policy: script-src 'self'`. |
+| **CVE-2026-47877** | 27/08/2026 | **8.2** (High) | CWE-79 | Stored XSS trên trang hiển thị metadata của Spring Security Authorization Server do không thoát/làm sạch dữ liệu lưu trữ trong DB trước khi kết xuất. | Làm sạch mọi trường văn bản lưu trữ (`ErrorReport`, `Device`, `Approval`, `Task`, `Notification`) bằng `HtmlSanitizerUtil` kết hợp `DOMPurify` phía ReactJS. |
+| **CVE-2026-59354 / CVE-2026-22752** | 21/04/2026 | **8.8 – 9.6** (High/Crit) | CWE-20 / CWE-79 | Stored XSS qua dữ liệu metadata/URL đăng ký động thiếu kiểm soát lược đồ `javascript:` / `data:` và thuộc tính HTML. | Áp dụng kiểm duyệt allowlist URL (chỉ nhận `http://`, `https://`, đường dẫn nội bộ `/...`) đồng bộ cả Backend (`sanitizeUrl`) và Frontend (`sanitizeSafeUrl` trên 15 component). |
 
 ---
 
@@ -56,9 +58,11 @@
 | **XSS-11** | Chuỗi `data:text/html;base64,...` | `data:text/html;base64,PHNjcmlwdD5hbGVydCgnWFNTXzExX0RBVEEnKTwvc2NyaXB0Pg==` (`Device.image`) | **Lọt vào DB (`HTTP 201`)**: lưu nguyên chuỗi `data:text/html;base64,...` vào trường `image` của thiết bị. | **Chặn triệt để**: từ chối mọi URI `data:` trong `Device.image` và liên kết `<a href>`, ép về chuỗi rỗng `""`. |
 | **XSS-12** | Thẻ `<body onload>` & URL tương đối giao thức `//evil` | `<body onload="alert('XSS_12_BODY')">Thiết bị hỏng cáp HDMI</body>` & `image="//evil.attacker.local/xss.svg"` | **Lọt cả 2 vào DB (`HTTP 201`)**: bảng quản trị hiện nguyên thẻ `<body onload=...>` và trình duyệt tự tải tài nguyên ngoài qua `//evil.attacker.local/xss.svg`. | **Đã làm sạch cả 2**: `description` chỉ còn `"Thiết bị hỏng cáp HDMI"`; đường dẫn bắt đầu bằng hai dấu gạch chéo `//` bị `sanitizeUrl` chặn về `""`. |
 
-Chi tiết bản ghi đầy đủ của toàn bộ phép thử xem tại:
+Chi tiết bản ghi đầy đủ của toàn bộ phép thử và tài liệu kiểm thử Postman xem tại:
 - Bản ghi trước khi vá: [`docs/issue-3/before/xss-test-results-before.txt`](before/xss-test-results-before.txt)
 - Bản ghi sau khi vá: [`docs/issue-3/after/xss-test-results-after.txt`](after/xss-test-results-after.txt)
+- Tập hợp Test Case Postman: [`docs/issue-3/json_Task3_Postman.md`](json_Task3_Postman.md)
+- Báo cáo kiểm thử Before vs After: [`docs/issue-3/Bao_cao_Kiem_thu_Before_After_Task3.docx`](Bao_cao_Kiem_thu_Before_After_Task3.docx)
 
 ---
 

@@ -52,6 +52,8 @@ public class DueDateScheduler {
                         approval, "quá hạn");
 
                 if (!alreadyNotified) {
+                    // [BEFORE - CODE CŨ]: .content("⚠️ Thiết bị '" + request.getDevice().getProductName() + ...)
+                    // [AFTER - ĐÃ FIX]: Làm sạch productName trước khi sinh thông báo quá hạn
                     String safeProductName = HtmlSanitizerUtil.sanitizePlainText(request.getDevice().getProductName());
                     Notification notification = Notification.builder()
                             .content("Thiết bị '" + safeProductName +

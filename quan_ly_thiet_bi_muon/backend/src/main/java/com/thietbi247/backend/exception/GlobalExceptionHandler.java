@@ -27,6 +27,7 @@ public class GlobalExceptionHandler {
                 .timestamp(LocalDateTime.now())
                 .build();
 
+        // [BEFORE - CODE CŨ]: return ResponseEntity.badRequest().body(apiResponse); (luôn trả HTTP 400 thay vì đúng HttpStatus của ErrorCode)
         return ResponseEntity.status(error.getStatus()).body(apiResponse);
     }
 
@@ -39,6 +40,7 @@ public class GlobalExceptionHandler {
                 .status(error.getStatus())
                 .timestamp(LocalDateTime.now())
                 .build();
+        // [BEFORE - CODE CŨ]: return ResponseEntity.badRequest().body(apiResponse);
         return ResponseEntity.status(error.getStatus()).body(apiResponse);
     }
 

@@ -21,6 +21,8 @@ public class ImageUploadController {
             String imageUrl = cloudinaryService.uploadFile(file);
             return ResponseEntity.ok(imageUrl);
         } catch (Exception e) {
+            // [BEFORE - CODE CŨ]: return ResponseEntity.status(500).body("Upload failed: " + e.getMessage()); (lộ thông tin lỗi nội bộ)
+            // [AFTER - ĐÃ FIX]: Ẩn e.getMessage() tránh rò rỉ thông tin (CWE-200)
             return ResponseEntity.status(500).body("Upload failed");
         }
     }

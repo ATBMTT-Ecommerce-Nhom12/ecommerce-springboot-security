@@ -32,6 +32,8 @@ public class CategoryService {
 
 
     public CategoryReponse createCategory(CategoryCreatResquest resquest) {
+        // [BEFORE - CODE CŨ]: Category category = mapper.toCategory(resquest); (chưa lọc XSS tên danh mục)
+        // [AFTER - ĐÃ FIX]: Làm sạch category_name và từ chối HTTP 400 nếu rỗng sau khi cắt mã độc
         Category category = mapper.toCategory(resquest);
         category.setCategory_name(HtmlSanitizerUtil.sanitizeRequiredPlainText(resquest.getCategory_name()));
         category.setUpdated_at(LocalDateTime.now());
