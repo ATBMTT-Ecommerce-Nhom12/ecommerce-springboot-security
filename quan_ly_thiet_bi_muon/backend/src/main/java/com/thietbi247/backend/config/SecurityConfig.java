@@ -65,6 +65,16 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        /* [BEFORE - CODE CŨ]: Thiếu SecurityHeadersFilter (dễ rớt header CVE-2026-22732), không có CSP/Referrer/Permissions/CORP, chưa khóa /actuator/**
+        http.csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
+                        .anyRequest().authenticated())
+        */
+        // [AFTER - ĐÃ FIX]: Gắn SecurityHeadersFilter chủ động + CSP/Headers đầy đủ + khóa /actuator/**
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .addFilterBefore(securityHeadersFilter, HeaderWriterFilter.class)
@@ -114,6 +124,12 @@ public class SecurityConfig {
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
+        /* [BEFORE - CODE CŨ]: CORS SecurityConfig cũ mở allowedMethods("*") và allowedHeaders("*")
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedMethods(List.of("*"));
+        config.setAllowedHeaders(List.of("*"));
+        */
+        // [AFTER - ĐÃ FIX]: Chỉ cho phép các origin, method và header nằm trong allowlist
         config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));

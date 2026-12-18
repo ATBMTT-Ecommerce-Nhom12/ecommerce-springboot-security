@@ -119,7 +119,8 @@ class ChatBotWidget extends Component {
                     msg.from === 'bot' ? 'items-start' : 'items-end'
                   }`}
                 >
-                  {/* Ảnh */}
+                  {/* [BEFORE - CODE CŨ]: <img src={msg.image} ... /> (chưa kiểm tra giao thức URL ảnh) */}
+                  {/* [AFTER - ĐÃ FIX]: Kiểm duyệt URL an toàn bằng sanitizeSafeUrl */}
                   {msg.image && sanitizeSafeUrl(msg.image, '', { allowBlob: true }) && (
                     <img
                       src={sanitizeSafeUrl(msg.image, '', { allowBlob: true })}
@@ -136,6 +137,8 @@ class ChatBotWidget extends Component {
                         : 'bg-indigo-600 text-white text-right'
                     }`}
                   >
+                    {/* [BEFORE - CODE CŨ]: <div dangerouslySetInnerHTML={{ __html: msg.text }} /> (nổ XSS khi Bot trả HTML thô) */}
+                    {/* [AFTER - ĐÃ FIX]: Lọc DOMPurify allowlist trước khi truyền vào dangerouslySetInnerHTML */}
                     {msg.from === 'bot' ? (
                       <div
                         dangerouslySetInnerHTML={{

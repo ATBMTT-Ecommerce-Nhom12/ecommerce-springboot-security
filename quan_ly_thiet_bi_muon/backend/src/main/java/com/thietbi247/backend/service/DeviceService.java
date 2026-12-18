@@ -33,6 +33,8 @@ public class DeviceService {
 
     @PreAuthorize("hasRole('ADMIN')")
     public DeviceResponse createDevice(DeviceCreatRequest request) {
+        // [BEFORE - CODE CŨ]: Device device = mapper.toDevice(request); (lưu thẳng productName, description, status và URL image chứa javascript:/data: vào DB)
+        // [AFTER - ĐÃ FIX]: Làm sạch text và kiểm duyệt allowlist URL ảnh bằng HtmlSanitizerUtil
         Device device = mapper.toDevice(request);
         device.setProductName(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getProductName()));
         device.setDescription(HtmlSanitizerUtil.sanitizePlainText(request.getDescription()));
@@ -63,6 +65,8 @@ public class DeviceService {
         Device device = repository.findById(request.getId()).orElseThrow(() ->
                 new AppException(ErrorCode.DEVICE_NOT_EXISTS));
 
+        // [BEFORE - CODE CŨ]: mapper.updateDevice(device, request); (chưa lọc XSS tên/mô tả và URL ảnh)
+        // [AFTER - ĐÃ FIX]: Áp dụng sanitizeRequiredPlainText / sanitizePlainText / sanitizeUrl khi cập nhật
         mapper.updateDevice(device, request);
         device.setProductName(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getProductName()));
         device.setDescription(HtmlSanitizerUtil.sanitizePlainText(request.getDescription()));

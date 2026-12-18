@@ -79,6 +79,13 @@ public class ApprovalService {
         repository.save(approval);
         Notification notification = notificationMapper.fromApproval(approval);
         String content = notificationMapper.generateContent(approval, approval.getType());
+        /* [BEFORE - CODE CŨ]: Cộng chuỗi thô vào Notification.content làm lan truyền XSS từ lý do phê duyệt / tên thiết bị
+        if (request.getReason() != null && !request.getReason().isBlank()) {
+            content = content + " - Lý do: " + request.getReason();
+        }
+        notification.setContent(content);
+        */
+        // [AFTER - ĐÃ FIX]: Làm sạch lý do phê duyệt & toàn bộ nội dung thông báo qua HtmlSanitizerUtil
         String sanitizedReason = HtmlSanitizerUtil.sanitizePlainText(request.getReason());
         if (sanitizedReason != null && !sanitizedReason.isBlank()) {
             content = content + " - Lý do: " + sanitizedReason;

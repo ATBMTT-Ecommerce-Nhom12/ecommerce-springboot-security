@@ -62,6 +62,8 @@ public class RequestBorrowService {
         RequestBorrow borrow = RequestBorrow.builder()
                 .user(user)
                 .borrowDate(LocalDateTime.now())
+                // [BEFORE - CODE CŨ]: .borrowReason(request.getBorrowReason())
+                // [AFTER - ĐÃ FIX]: Làm sạch lý do mượn trước khi lưu vào CSDL
                 .borrowReason(HtmlSanitizerUtil.sanitizePlainText(request.getBorrowReason()))
                 .dueDate(request.getDueDate())
                 .device(device) // mỗi request chỉ 1 device

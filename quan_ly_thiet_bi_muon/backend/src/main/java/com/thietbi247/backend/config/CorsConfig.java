@@ -26,6 +26,14 @@ public class CorsConfig {
                         .map(String::trim)
                         .filter(s -> !s.isEmpty())
                         .toArray(String[]::new);
+                /* [BEFORE - CODE CŨ]: Cho phép wildcard (*) mọi header & method -> chấp nhận cả X-Custom-Attacker-Header
+                registry.addMapping("/**")
+                        .allowedOrigins("http://localhost:5173") // URL frontend (vite)
+                        .allowedMethods("*")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
+                */
+                // [AFTER - ĐÃ FIX]: Siết chặt CORS allowlist đúng nguồn và danh sách header/method hợp lệ
                 registry.addMapping("/**")
                         .allowedOrigins(origins)
                         .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")

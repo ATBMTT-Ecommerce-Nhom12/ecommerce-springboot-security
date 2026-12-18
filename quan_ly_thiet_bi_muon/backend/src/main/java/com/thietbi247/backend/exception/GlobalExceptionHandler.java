@@ -65,6 +65,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
+    // [BEFORE - CODE CŨ]: Chưa có handler tổng quát cho Exception -> có thể trả 500 mặc định kèm chi tiết/stacktrace
+    // [AFTER - ĐÃ FIX]: Bắt mọi Exception bất ngờ, chỉ ghi log ở server và trả thông báo chung ra client
     /**
      * Prevents leaking stack traces, SQL exceptions, or internal implementation details (CWE-200 / CWE-209).
      */

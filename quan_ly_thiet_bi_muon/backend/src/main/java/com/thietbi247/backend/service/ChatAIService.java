@@ -37,6 +37,9 @@ public class ChatAIService {
     }
 
     public ChatAIReponse chatImageOptional(MultipartFile file, String message) {
+        // [BEFORE - CODE CŨ]: Parser markdownParser = Parser.builder().build(); HtmlRenderer htmlRenderer = HtmlRenderer.builder().build(); (escapeHtml=false, sanitizeUrls=false)
+        // [BEFORE - CODE CŨ]: String safeMessage = message; (không lọc XSS và không kiểm tra MIME ảnh tải lên)
+        // [AFTER - ĐÃ FIX]: Làm sạch prompt đầu vào & giới hạn độ dài, kiểm tra MIME ảnh trước khi gọi AI
         String safeMessage = HtmlSanitizerUtil.sanitizePlainText(message);
         if ((safeMessage == null || safeMessage.isBlank()) && (file == null || file.isEmpty())) {
             throw new AppException(ErrorCode.INVALID_REQUEST);
@@ -83,7 +86,8 @@ public class ChatAIService {
             data = promptBuilder.call().content();
         }
 
-        // Safely convert Markdown to allowlisted HTML (escapes raw HTML & blocks javascript: URLs)
+        // [BEFORE - CODE CŨ]: String html = htmlRenderer.render(markdownParser.parse(data)); (trả HTML thô chưa escape, dính <img onerror> / javascript:)
+        // [AFTER - ĐÃ FIX]: Kết xuất Markdown bằng escapeHtml(true) + sanitizeUrls(true) + allowlist thẻ an toàn
         String safeHtml = HtmlSanitizerUtil.renderSafeMarkdownToHtml(data);
 
         return ChatAIReponse.builder()
