@@ -2,65 +2,35 @@ package com.thietbi247.backend.exception;
 
 import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.dto.responsitory.ApiResponse;
-import lombok.Builder;
-import org.apache.tomcat.websocket.AuthenticationException;
+import com.thietbi247.backend.util.ApiResponseUtil;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationServiceException;
-import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
-
-@Builder
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(value = AppException.class)
-    ResponseEntity<ApiResponse> handleAppException(AppException exception) {
-        ErrorCode error = exception.getError();
-        ApiResponse apiResponse = ApiResponse.builder()
-                .code(error.getCode())
-                .message(error.getMessage())
-                .status(error.getStatus())
-                .timestamp(LocalDateTime.now())
-                .build();
-
-        return ResponseEntity.badRequest().body(apiResponse);
+    @ExceptionHandler(AppException.class)
+    ResponseEntity<ApiResponse<Void>> handleAppException(AppException exception) {
+        return ApiResponseUtil.error(exception.getError());
     }
 
-
-    @ExceptionHandler(value = AuthorizationDeniedException.class)
-    ResponseEntity<ApiResponse> handleAuthorizationDeniedException(AuthorizationDeniedException exception) {
-        ErrorCode error = ErrorCode.UNAUTHORIZED;
-        ApiResponse apiResponse = ApiResponse.builder()
-                .code(error.getCode())
-                .message(error.getMessage())
-                .status(error.getStatus())
-                .timestamp(LocalDateTime.now())
-                .build();
-        return ResponseEntity.badRequest().body(apiResponse);
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ApiResponse<Void>> handleAccessDenied() {
+        return ApiResponseUtil.error(ErrorCode.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    ResponseEntity<ApiResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-        String errorKey = exception.getBindingResult().getFieldError().getDefaultMessage();
-        ErrorCode errorCode;
-        try {
-            errorCode = ErrorCode.valueOf(errorKey);//Nếu message thì map sang enum
-        } catch (IllegalArgumentException e) {
-            errorCode = ErrorCode.INVALID_REQUEST;
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException exception) {
+        var field = exception.getBindingResult().getFieldError();
+        if (field != null && field.getDefaultMessage() != null) {
+            try {
+                return ApiResponseUtil.error(ErrorCode.valueOf(field.getDefaultMessage()));
+            } catch (IllegalArgumentException ignored) {
+                // A default validation message is not an application error code.
+            }
         }
-        ApiResponse response = ApiResponse.builder()
-                .code(errorCode.getCode())
-                .message(errorCode.getMessage())
-                .status(errorCode.getStatus())
-                .timestamp(LocalDateTime.now())
-                .build();
-
-        return ResponseEntity.badRequest().body(response);
+        return ApiResponseUtil.error(ErrorCode.INVALID_REQUEST);
     }
-
-
-
 }

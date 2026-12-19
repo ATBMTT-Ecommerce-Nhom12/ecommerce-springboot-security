@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { loginApi, setToken, getScopeFromToken } from '../../services/admin/AuthService';
+import { homeFor } from '../../services/config/session';
 import { FaUser, FaLock } from 'react-icons/fa';
 
 const Login = () => {
@@ -18,15 +19,12 @@ const Login = () => {
         setToken(token);
         const scopes = getScopeFromToken(token);
 
-        if (scopes.includes('ROLE_ADMIN')) window.location.href = '/admin';   
-        else if (scopes.includes('ROLE_TECHNICIAN')) window.location.href = '/technician';
-        else window.location.href = '/';
+        window.location.href = homeFor(scopes);
       } else {
         setErrorMsg('Sai thông tin đăng nhập!');
       }
     } catch (error) {
-      setErrorMsg(error.message || 'Lỗi khi kết nối đến server.');
-      console.error(error);
+      setErrorMsg(error.response?.status === 401 ? 'Sai thông tin đăng nhập!' : 'Lỗi khi kết nối đến server.');
     }
   };
 

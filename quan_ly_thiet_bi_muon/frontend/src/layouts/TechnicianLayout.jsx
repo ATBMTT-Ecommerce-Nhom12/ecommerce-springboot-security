@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import AdminHeader from "../components/shared/AdminHeader";
+import TechHeader from "../components/shared/TechHeader";
 import AdminFooter from "../components/shared/AdminFooter";
 import ChatBotWidget from "../components/shared/ChatBotWidget";
 import { FaBars, FaClipboardList, FaHistory, FaTools, FaUser } from "react-icons/fa";
@@ -80,7 +80,7 @@ const TechnicianLayout = ({ children }) => {
           sidebarOpen ? "ml-64" : "ml-16"
         }`}
       >
-        <AdminHeader />
+        <TechHeader />
         <main className="flex-1 overflow-y-auto">{children}</main>
         <ChatBotWidget />
         <AdminFooter />

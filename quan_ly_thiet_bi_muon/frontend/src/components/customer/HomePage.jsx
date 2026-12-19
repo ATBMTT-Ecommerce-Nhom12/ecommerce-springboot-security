@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DeviceList from './DeviceList';
-import { getUnreadNotificationCount } from '../../services/user/notificationService';
+import { getScopeFromToken, getToken } from '../../services/config/session';
+import { getUnreadNotificationCount } from '../../services/user/NotificationService';
 
 import hero1 from '../../assets/slide/dienthoai.jpg';
 import hero2 from '../../assets/slide/macbook.jpg';
@@ -71,7 +72,7 @@ const HomePage = () => {
         console.error('Không thể lấy số thông báo chưa đọc:', error);
       }
     };
-    fetchUnreadCount();
+    if (getScopeFromToken(getToken()).includes('ROLE_EMPLOYEE')) fetchUnreadCount();
   }, []);
 
   return (

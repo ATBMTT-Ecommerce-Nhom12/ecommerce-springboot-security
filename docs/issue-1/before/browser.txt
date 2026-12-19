@@ -1,0 +1,6 @@
+HTTP | POST /thietbi247/api/auth/token 200
+HTTP | GET /thietbi247/api/admin/device 200
+HTTP | GET /thietbi247/api/admin/notification/unread-count 200
+PASS | Sign in as alice and redirect to /
+HTTP | GET /thietbi247/api/admin/history/myInfo 200
+PASS | Baseline owner sees her two history rows
