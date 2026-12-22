@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { getMyNotifications } from '../../services/user/NotificationService';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 import dayjs from 'dayjs';
 import {
   MdNotificationsActive,
@@ -84,9 +85,9 @@ export default class NotificationList extends Component {
                   className='bg-white rounded-xl shadow-md hover:shadow-lg transition-all p-5 flex items-start gap-4 border border-gray-100'
                 >
                   {/* Ảnh thiết bị */}
-                  {noti.approval?.device?.image && (
+                  {sanitizeSafeUrl(noti.approval?.device?.image) && (
                     <img
-                      src={noti.approval.device.image}
+                      src={sanitizeSafeUrl(noti.approval.device.image)}
                       alt={noti.approval.device.productName}
                       className='w-20 h-20 object-cover rounded-lg border border-gray-200'
                     />

@@ -5,6 +5,7 @@ import { FaCheckCircle, FaTools, FaTimesCircle, FaExclamationTriangle, FaPaperPl
 import { MdClose } from 'react-icons/md';
 import { searchDevicesApi } from '../../services/admin/DeviceService';
 import { addRequestBorrowApi } from '../../services/user/RequestBorrowService';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 const ProductDetailView = () => {
   const { keyword } = useParams(); // keyword luôn cập nhật khi URL thay đổi
@@ -102,7 +103,7 @@ const ProductDetailView = () => {
             <div key={device.id} className="bg-white rounded-3xl shadow-md hover:shadow-xl transition-all border border-gray-200 p-5 flex flex-col relative group">
               <div className="rounded-xl overflow-hidden bg-gray-50 border mb-4">
                 <img
-                  src={device.image}
+                  src={sanitizeSafeUrl(device.image, '/fallback-image.jpg')}
                   alt={device.name}
                   onError={(e) => (e.target.src = '/fallback-image.jpg')}
                   className="w-full h-48 object-contain transition-transform duration-300 group-hover:scale-105"
@@ -147,7 +148,7 @@ const ProductDetailView = () => {
             <div className="md:flex gap-6">
               <div className="md:w-1/2 mb-6 md:mb-0">
                 <img
-                  src={selectedDevice.image}
+                  src={sanitizeSafeUrl(selectedDevice.image, '/fallback-image.jpg')}
                   alt={selectedDevice.name}
                   onError={(e) => (e.target.src = '/fallback-image.jpg')}
                   className="w-full h-64 object-contain rounded-xl border bg-gray-50"

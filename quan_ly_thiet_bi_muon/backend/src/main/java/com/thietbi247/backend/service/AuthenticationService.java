@@ -18,6 +18,7 @@ import com.thietbi247.backend.entity.User;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.repository.InvalidatedTokenRepository;
 import com.thietbi247.backend.repository.UserRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -35,11 +36,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
-    private final PasswordEncoder passwordEncoder;
-    private final UserRepository repository;
-    private final InvalidatedTokenRepository invalidatedTokenRepository;
-    private final SecretKey signingKey;
-    private final JwtDecoder decoder;
+
 
     public IntrospectResponse introspect(IntrospectRequest request) {
         try {
@@ -52,14 +49,7 @@ public class AuthenticationService {
 
     @Transactional(readOnly = true)
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-        if (!StringUtils.hasText(request.getUsername()) || request.getPassword() == null) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
-        var user = repository.findByUserName(request.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
+
         return AuthenticationResponse.builder()
                 .isAuthenticated(true)
                 .token(generateToken(user))

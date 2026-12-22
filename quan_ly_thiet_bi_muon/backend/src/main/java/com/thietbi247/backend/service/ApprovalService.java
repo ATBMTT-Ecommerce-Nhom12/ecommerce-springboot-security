@@ -9,13 +9,12 @@ import com.thietbi247.backend.entity.Approval;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.ApprovalMapper;
 import com.thietbi247.backend.mapper.NotificationMapper;
-import com.thietbi247.backend.repository.ApprovalRepository;
-import com.thietbi247.backend.repository.NotificationRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
+
 
 import java.util.Comparator;
 import java.util.List;
@@ -45,17 +44,14 @@ public class ApprovalService {
     }
 
     @Transactional
+
     public ApprovalResponse updateApproval(ApprovalUpdateRequest request) {
         if (!StringUtils.hasText(request.getId())
                 || (request.getStatus() != ApprovalStatus.APPROVED && request.getStatus() != ApprovalStatus.REJECTED)) {
             throw new AppException(ErrorCode.INVALID_REQUEST);
         }
 
-        var approval = repository.findForUpdateById(request.getId())
-                .orElseThrow(() -> new AppException(ErrorCode.APPROVAL_NOT_EXISTS));
-        if (approval.getStatus() != ApprovalStatus.PENDING) {
-            throw new AppException(ErrorCode.REQUEST_STATE_CONFLICT);
-        }
+
 
         mapper.updateApproval(approval, request);
         notificationRepository.save(notificationMapper.fromApproval(approval));

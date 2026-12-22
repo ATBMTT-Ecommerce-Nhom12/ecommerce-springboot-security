@@ -3,6 +3,7 @@ import DeviceHistory from "../DeviceHistory";
 import historyService from "../../../services/user/HistoryService";
 import errorReportService from "../../../services/user/ErrorReportSevice";
 import returnDeviceService from "../../../services/user/ReturnDeviceService";
+import { sanitizePlainInput, sanitizeSafeUrl } from "../../../utils/sanitizeHtml";
 
 const HistoryPage = () => {
   const [histories, setHistories] = useState([]);
@@ -46,10 +47,15 @@ const HistoryPage = () => {
   };
 
   const handleSubmitReport = async () => {
+    const cleanReason = sanitizePlainInput(reason, 1000);
+    if (!cleanReason) {
+      alert("Vui lòng nhập mô tả lỗi hợp lệ (không chứa mã HTML/Script).");
+      return;
+    }
     try {
       await errorReportService.createErrorReport({
         requestBorrow_id: selectedItem.approval.requestBorrowId,
-        description: reason,
+        description: cleanReason,
       });
       alert(`Đã báo lỗi cho thiết bị: ${selectedItem.device?.productName}`);
       setShowReportForm(false);
@@ -125,9 +131,9 @@ const HistoryPage = () => {
 
             {/* Thông tin sản phẩm */}
             <div className="flex items-center gap-4 p-3 border border-indigo-500/20 rounded-lg bg-white/5 mb-5">
-              {selectedItem?.device?.image ? (
+              {sanitizeSafeUrl(selectedItem?.device?.image) ? (
                 <img
-                  src={selectedItem.device.image}
+                  src={sanitizeSafeUrl(selectedItem.device.image)}
                   alt={selectedItem.device.productName || 'Hình ảnh sản phẩm'}
                   className="w-20 h-20 object-cover rounded-lg border border-indigo-500/20 shadow"
                 />

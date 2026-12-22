@@ -1,0 +1,12 @@
+﻿# [Before] mvnw test - backend goc (truoc khi sua)
+Moi truong: OpenJDK 21.0.3, Maven 3.9.9, Spring Boot 3.5.3, H2 2.3.232 (MODE=MySQL), Windows 10.0.26200.
+[INFO] Building backend 0.0.1-SNAPSHOT
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.63 s -- in com.thietbi247.backend.access.AccessControlRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.511 s -- in com.thietbi247.backend.access.ConcurrentDecisionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.388 s -- in com.thietbi247.backend.access.JwtAccessTest
+[ERROR] Tests run: 19, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.180 s <<< FAILURE! -- in com.thietbi247.backend.access.OwnershipTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.728 s -- in com.thietbi247.backend.access.UrlAuthorizationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.946 s -- in com.thietbi247.backend.BackendApplicationTests
+[ERROR]   OwnershipTest.ownerCreatesBorrowWithLinkedRecords:88 Status expected:<201> but was:<400>
+[ERROR] Tests run: 74, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

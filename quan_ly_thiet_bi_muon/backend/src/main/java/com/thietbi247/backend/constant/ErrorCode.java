@@ -42,7 +42,9 @@ public enum ErrorCode {
     LOGIN_FAIL(1001, "Login fail", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(1001, "Unauthenticated", HttpStatus.UNAUTHORIZED), // Chưa đăng nhập
     UNAUTHORIZED(1003, "You don't have permission", HttpStatus.FORBIDDEN),// Không đủ quyền
-    APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST);
+    APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST),
+
+
 
 
     int code;

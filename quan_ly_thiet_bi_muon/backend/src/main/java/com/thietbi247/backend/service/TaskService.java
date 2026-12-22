@@ -13,6 +13,7 @@ import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.TaskHistoryMapper;
 import com.thietbi247.backend.mapper.TaskMapper;
 import com.thietbi247.backend.repository.*;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +68,10 @@ public class TaskService {
         ErrorReport report = errorReportRepository.findById(request.getErrorReportId()).orElseThrow(() ->
                 new  AppException(ErrorCode.ERROR_REPORT_NOT_EXISTS));
 
+        // [BEFORE - CODE CŨ]: Task task = mapper.toTask(request); (chưa lọc XSS trường note khi giao việc)
+        // [AFTER - ĐÃ FIX]: Làm sạch note qua HtmlSanitizerUtil.sanitizePlainText
         Task task = mapper.toTask(request);
+        task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         task.setAssignedBy(assignedBy);
         task.setTechnician(assignedTo);
         task.setErrorReport(report);
@@ -121,7 +125,10 @@ public class TaskService {
         Task task = repository.findByTaskIdAndTechnician(request.getId(), currentUser.require())
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND));
 
+        // [BEFORE - CODE CŨ]: mapper.updateTask(task,request); (chưa lọc XSS trường note khi cập nhật)
+        // [AFTER - ĐÃ FIX]: Làm sạch note trước khi lưu Task & TaskHistory
         mapper.updateTask(task,request);
+        task.setNote(HtmlSanitizerUtil.sanitizePlainText(request.getNote()));
         repository.save(task);
 
         TaskHistory taskHistory = historyMapper.toTaskHistory(task);

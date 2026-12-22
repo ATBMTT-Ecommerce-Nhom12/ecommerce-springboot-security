@@ -9,6 +9,7 @@ import com.thietbi247.backend.entity.*;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.RequestBorrowMapper;
 import com.thietbi247.backend.repository.*;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;

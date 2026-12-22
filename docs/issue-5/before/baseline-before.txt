@@ -1,0 +1,19 @@
+# Issue #5 - Before Baseline Audit Output
+# Captured on: 2026-12-16 20:10:46 +07:00
+# Base commit: d5f4886 (unmodified src/main, Actuator exposed for baseline verification)
+# Command: .\mvnw.cmd test -Dtest=BeforeBaselineCaptureTest
+
+=== BEFORE BASELINE AUDIT (commit d5f4886, unmodified src/main) ===
+[BEFORE-01] Anonymous POST /api/admin/category -> HTTP 201 | body={"code":1000,"message":"Category created successfully","status":"CREATED","data":{"id":"8b1f2f7f-016c-4701-98f3-b14acec6038e","category_name... | securityLogs=0
+[BEFORE-02] Anonymous GET /api/admin/approval -> HTTP 403 | body={"code":1003,"message":"You don't have permission","status":"FORBIDDEN"} | securityLogs=0
+[BEFORE-03] Anonymous GET /actuator/health -> HTTP 403 | body={"code":1003,"message":"You don't have permission","status":"FORBIDDEN"} | securityLogs=0
+[BEFORE-04] Anonymous GET /actuator/env -> HTTP 403 | body={"code":1003,"message":"You don't have permission","status":"FORBIDDEN"} | securityLogs=0
+[BEFORE-05] Failed login POST /api/auth/token -> HTTP 400 | body={"code":1004,"message":"Invalid password","status":"UNAUTHORIZED","timestamp":"20:10:44 16-12-2026"} | securityLogs=0
+[BEFORE-06] Suspicious input GET /api/admin/device?q=SQLi/XSS -> HTTP 200 | securityLogs=0
+[BEFORE-07] EMPLOYEE GET /actuator/env -> HTTP 200 | body={"activeProfiles":[],"defaultProfiles":["default"],"propertySources":[{"name":"Annotations","properties":{"spring.test.mockmvc.add-filters":... | securityLogs=0
+[BEFORE-08] EMPLOYEE GET /actuator/beans -> HTTP 200 | bodyLen=195142 | securityLogs=0
+[BEFORE-09] EMPLOYEE GET /api/admin/approval -> HTTP 400 | body={"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:10:44 16-12-2026"} | securityLogs=0
+[BEFORE-10] EMPLOYEE POST /api/images/upload (../../etc/passwd.jsp) -> HTTP 200 | body=https://res.cloudinary.com/de7bzkcd1/raw/upload/v1797426645/gdkf5pcxxtbtb3fodfcd | securityLogs=0
+=== END BEFORE BASELINE AUDIT ===
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.06 s -- in com.thietbi247.backend.security.BeforeBaselineCaptureTest
+[INFO] BUILD SUCCESS
