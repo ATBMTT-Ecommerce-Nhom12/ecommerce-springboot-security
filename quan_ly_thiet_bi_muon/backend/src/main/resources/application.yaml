@@ -46,5 +46,4 @@ app:
   cors:
     allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:5173}"
 
-jwt:
-  signer_key: "${JWT_SIGNER_KEY:RQgYbW4isolFJRmxEhJJDSmW3mgZ9Qmg1CNpnMnzwQTmsSc0WWBxH7NuY8Q40DR6}"
+

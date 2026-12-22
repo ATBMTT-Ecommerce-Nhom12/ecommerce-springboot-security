@@ -2,7 +2,9 @@ package com.thietbi247.backend.config.impl;
 
 import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.dto.request.IntrospectRequest;
-import com.thietbi247.backend.exception.AppException;
+import com.thietbi247.backend.security.SecurityAuditLogger;
+import com.thietbi247.backend.security.SecurityAuditLogger.SecurityEventType;
+import com.thietbi247.backend.security.SecurityAuditLogger.Severity;
 import com.thietbi247.backend.service.AuthenticationService;
 import com.nimbusds.jose.JOSEException;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +12,7 @@ import lombok.experimental.NonFinal;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -26,6 +29,7 @@ import java.util.Objects;
 public class CustomJwtDecoder implements JwtDecoder {
 
     private final AuthenticationService authenticationService;
+    private final SecurityAuditLogger securityAuditLogger;
 
     @NonFinal
     @Value("${jwt.signer_key}")
@@ -41,12 +45,24 @@ public class CustomJwtDecoder implements JwtDecoder {
             );
 
             if (!response.isValid()) {
-                throw new JwtException("Token invalid");
+                securityAuditLogger.logCurrentRequest(
+                        SecurityEventType.AUTH_INVALID_TOKEN,
+                        Severity.HIGH,
+                        "anonymous",
+                        "Rejected invalid, expired, or revoked JWT bearer token"
+                );
+                throw new BadJwtException("Token invalid");
             }
         } catch (JwtException e) {
             throw e; // giữ nguyên nếu đã là JwtException
         } catch (Exception e) {
-            throw new JwtException("Unauthenticated", e);
+            securityAuditLogger.logCurrentRequest(
+                    SecurityEventType.AUTH_INVALID_TOKEN,
+                    Severity.HIGH,
+                    "anonymous",
+                    "Rejected malformed or unverifiable JWT bearer token"
+            );
+            throw new BadJwtException("Unauthenticated", e);
         }
 
 

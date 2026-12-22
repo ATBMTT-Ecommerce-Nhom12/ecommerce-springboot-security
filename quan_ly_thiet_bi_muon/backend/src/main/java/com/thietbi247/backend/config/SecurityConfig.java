@@ -1,6 +1,6 @@
 package com.thietbi247.backend.config;
 
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
@@ -10,21 +10,20 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.HeaderWriterFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import com.thietbi247.backend.config.impl.CustomJwtDecoder;
-import com.thietbi247.backend.config.impl.JwtAuthenticationEntryPoint;
 
-import java.util.Arrays;
+
 import java.util.List;
 
 @Configuration
@@ -34,33 +33,20 @@ public class SecurityConfig {
 
     private final CustomJwtDecoder customJwtDecoder;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-    private final SecurityHeadersFilter securityHeadersFilter;
 
-    @Value("${app.cors.allowed-origins:http://localhost:5173}")
-    private String allowedOrigins;
-
-    public SecurityConfig(@Lazy CustomJwtDecoder customJwtDecoder,
-                          JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint,
-                          SecurityHeadersFilter securityHeadersFilter) {
-        this.customJwtDecoder = customJwtDecoder;
-        this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
-        this.securityHeadersFilter = securityHeadersFilter;
     }
 
-    private final String[] POST_PUBLIC_ENDPOINTS = {
-            "/api/admin/category",
-            "/api/admin/device",
-            "/api/admin/employee",
+    private static final String[] POST_PUBLIC_ENDPOINTS = {
             "/api/auth/token",
             "/api/auth/introspect",
             "/api/auth/logout",
             "/api/chat_AI"
     };
 
-    private final String[] GET_PUBLIC_ENDPOINTS = {
+    private static final String[] GET_PUBLIC_ENDPOINTS = {
             "/api/admin/category",
             "/api/admin/device",
-            "/api/admin/device/**"
+            "/api/admin/device/{name}"
     };
 
     @Bean
@@ -76,30 +62,73 @@ public class SecurityConfig {
         */
         // [AFTER - ĐÃ FIX]: Gắn SecurityHeadersFilter chủ động + CSP/Headers đầy đủ + khóa /actuator/**
         http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .addFilterBefore(securityHeadersFilter, HeaderWriterFilter.class)
-                .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(SecurityHeadersFilter.CSP_POLICY))
-                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
-                        .contentTypeOptions(Customizer.withDefaults())
-                        .referrerPolicy(ref -> ref.policy(
-                                ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                        .permissionsPolicyHeader(perm -> perm.policy(SecurityHeadersFilter.PERMISSIONS_POLICY))
-                )
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/actuator/**").denyAll()
+
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
+                        // Actuator hardening: minimal health probe only; all other actuator endpoints require ADMIN
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
+                        // Controlled file download requires authentication
+                        .requestMatchers(HttpMethod.GET, "/api/files/**")
+                                .hasAnyRole("ADMIN", "EMPLOYEE", "TECHNICIAN")
+                        // Self-service employee & technician routes under legacy /api/admin prefix
+                        .requestMatchers(HttpMethod.GET, "/api/admin/employee/myinfo")
+                                .hasAnyRole("ADMIN", "EMPLOYEE", "TECHNICIAN")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/category/{id}")
+                                .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/admin/history/myInfo",
+                                "/api/admin/history/my-request-borrow",
+                                "/api/admin/history/my-return-device",
+                                "/api/admin/history/my-error-report",
+                                "/api/admin/notification/myinfo",
+                                "/api/admin/notification/unread-count",
+                                "/api/admin/request_borrow/myInfo",
+                                "/api/admin/request_borrow/not-returned",
+                                "/api/admin/return_device/myInfo",
+                                "/api/admin/error_report/myInfo")
+                                .hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/admin/request_borrow",
+                                "/api/admin/return_device",
+                                "/api/admin/error_report")
+                                .hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/admin/notification/{id}",
+                                "/api/admin/request_borrow/{id}")
+                                .hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/admin/task/my_task",
+                                "/api/admin/task/my_task_history",
+                                "/api/admin/task/my_task_progress")
+                                .hasAnyRole("TECHNICIAN", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/task")
+                                .hasAnyRole("TECHNICIAN", "ADMIN")
+                        // All remaining admin & upload endpoints locked strictly to ADMIN
+                        .requestMatchers("/api/admin/**", "/api/images/upload").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                        .accessDeniedHandler(securityAccessDeniedHandler)
                         .jwt(jwt -> jwt
                                 .decoder(customJwtDecoder)
-                                .jwtAuthenticationConverter(converter()))
-                );
+
 
         return http.build();
+    }
+
+    /**
+     * Prevent Spring Boot from auto-registering SecurityAuditFilter outside
+     * the SecurityFilterChain so that it executes only after JWT authentication.
+     */
+    @Bean
+    public FilterRegistrationBean<SecurityAuditFilter> securityAuditFilterRegistration(SecurityAuditFilter filter) {
+        FilterRegistrationBean<SecurityAuditFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
@@ -126,15 +155,7 @@ public class SecurityConfig {
                 .toList();
         /* [BEFORE - CODE CŨ]: CORS SecurityConfig cũ mở allowedMethods("*") và allowedHeaders("*")
         config.setAllowedOrigins(List.of("http://localhost:5173"));
-        config.setAllowedMethods(List.of("*"));
-        config.setAllowedHeaders(List.of("*"));
-        */
-        // [AFTER - ĐÃ FIX]: Chỉ cho phép các origin, method và header nằm trong allowlist
-        config.setAllowedOrigins(origins);
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
-        config.setExposedHeaders(List.of("Authorization"));
-        config.setMaxAge(3600L);
+
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
