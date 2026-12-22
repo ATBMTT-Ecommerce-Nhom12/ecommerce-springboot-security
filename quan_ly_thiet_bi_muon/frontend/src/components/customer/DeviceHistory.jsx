@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import viLocale from 'date-fns/locale/vi';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 import {
   FaClock,
   FaCheckCircle,
@@ -99,9 +100,9 @@ const DeviceHistory = ({ histories = [], onReturnDevice, onReportError }) => {
             <tr key={item.id} className="border-b hover:bg-gray-50 transition">
               {/* Hình ảnh */}
               <td className="px-5 py-4">
-                {item.device?.image && (
+                {sanitizeSafeUrl(item.device?.image) && (
                   <img
-                    src={item.device.image}
+                    src={sanitizeSafeUrl(item.device.image)}
                     alt={item.device.productName}
                     className="w-12 h-12 rounded-lg object-cover shadow"
                   />

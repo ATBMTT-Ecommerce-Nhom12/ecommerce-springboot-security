@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaCheckCircle, FaClock, FaUserAltSlash } from 'react-icons/fa';
 import ErrorReportService from '../../services/user/ErrorReportSevice';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 const getStatusUI = (status) => {
   switch (status) {
@@ -83,9 +84,9 @@ const DeviceReport = () => {
                 <tr key={report.id} className="hover:bg-indigo-50 transition">
                   {/* 🖼️ Hình ảnh thiết bị */}
                   <td className="px-4 py-3">
-                    {report.image ? (
+                    {sanitizeSafeUrl(report.image) ? (
                       <img
-                        src={report.image}
+                        src={sanitizeSafeUrl(report.image)}
                         alt={report.device}
                         className="w-16 h-16 object-cover rounded-lg shadow"
                       />

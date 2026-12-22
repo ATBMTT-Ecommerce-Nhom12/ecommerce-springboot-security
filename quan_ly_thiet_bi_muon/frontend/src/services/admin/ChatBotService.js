@@ -3,7 +3,10 @@ import { getToken } from "./AuthService";
 
 class ChatBotService {
   constructor() {
-    this.API_URL = "http://localhost:8080/thietbi247/api";
+    // [BEFORE - CODE CŨ]: this.API_URL = "http://localhost:8080/thietbi247/api"; (sai cổng Backend 8081)
+    // [AFTER - ĐÃ FIX]: Trỏ đúng cổng 8081 hoặc biến môi trường VITE_API_BASE_URL
+    this.API_URL =
+      import.meta.env.VITE_API_BASE_URL || "http://localhost:8081/thietbi247/api";
   }
 
   // Gửi tin nhắn text

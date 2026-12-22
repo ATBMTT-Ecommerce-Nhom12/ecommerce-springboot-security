@@ -30,8 +30,7 @@ public class ImageUploadController {
         try {
             String imageUrl = cloudinaryService.uploadFile(file);
             return ResponseEntity.ok(imageUrl);
-        } catch (IOException e) {
-            throw new AppException(ErrorCode.FILE_UPLOAD_FAILED);
+
         }
     }
 }

@@ -12,6 +12,7 @@ import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.ApprovalMapper;
 import com.thietbi247.backend.mapper.NotificationMapper;
 import com.thietbi247.backend.repository.*;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -67,15 +69,28 @@ public class ApprovalService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ApprovalResponse updateApproval(ApprovalUpdateRequest request) {
         Approval approval = repository.findById(request.getId()).orElseThrow(() ->
                 new AppException(ErrorCode.APPROVAL_NOT_EXISTS));
 
         mapper.updateApproval(approval, request);
+        repository.save(approval);
         Notification notification = notificationMapper.fromApproval(approval);
         String content = notificationMapper.generateContent(approval, approval.getType());
+        /* [BEFORE - CODE CŨ]: Cộng chuỗi thô vào Notification.content làm lan truyền XSS từ lý do phê duyệt / tên thiết bị
+        if (request.getReason() != null && !request.getReason().isBlank()) {
+            content = content + " - Lý do: " + request.getReason();
+        }
         notification.setContent(content);
+        */
+        // [AFTER - ĐÃ FIX]: Làm sạch lý do phê duyệt & toàn bộ nội dung thông báo qua HtmlSanitizerUtil
+        String sanitizedReason = HtmlSanitizerUtil.sanitizePlainText(request.getReason());
+        if (sanitizedReason != null && !sanitizedReason.isBlank()) {
+            content = content + " - Lý do: " + sanitizedReason;
+        }
+        notification.setContent(HtmlSanitizerUtil.sanitizePlainText(content));
         notification.setRead(false);
         notification.setNotificationDate(LocalDateTime.now());
         notificationRepository.save(notification);

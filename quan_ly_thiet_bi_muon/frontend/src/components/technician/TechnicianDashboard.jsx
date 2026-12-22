@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TaskService from "../../services/technician/DashboardService";
 import { FaClipboardList } from "react-icons/fa";
+import { sanitizeSafeUrl } from "../../utils/sanitizeHtml";
 
 const AdminTasks = () => {
   const [tasks, setTasks] = useState([]);
@@ -154,9 +155,9 @@ const getStatusBadge = (status) => {
                 >
                   {/* 🖼 Hình ảnh */}
                   <td className="px-4 py-3">
-                    {task.image ? (
+                    {task.image && sanitizeSafeUrl(task.image) ? (
                       <img
-                        src={task.image}
+                        src={sanitizeSafeUrl(task.image)}
                         alt={task.productName || "Thiết bị"}
                         className="w-14 h-14 rounded-lg object-cover border shadow-sm"
                       />

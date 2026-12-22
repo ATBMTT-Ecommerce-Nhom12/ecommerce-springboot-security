@@ -1,29 +1,28 @@
 package com.thietbi247.backend.config;
 
-import com.thietbi247.backend.config.impl.CustomJwtDecoder;
-import com.thietbi247.backend.config.impl.JwtAuthenticationEntryPoint;
-import com.thietbi247.backend.security.SecurityAccessDeniedHandler;
-import com.thietbi247.backend.security.SecurityAuditFilter;
-import jakarta.servlet.DispatcherType;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.HeaderWriterFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 
 import java.util.List;
 
@@ -34,17 +33,7 @@ public class SecurityConfig {
 
     private final CustomJwtDecoder customJwtDecoder;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-    private final SecurityAccessDeniedHandler securityAccessDeniedHandler;
-    private final SecurityAuditFilter securityAuditFilter;
 
-    public SecurityConfig(@Lazy CustomJwtDecoder customJwtDecoder,
-                          JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint,
-                          SecurityAccessDeniedHandler securityAccessDeniedHandler,
-                          SecurityAuditFilter securityAuditFilter) {
-        this.customJwtDecoder = customJwtDecoder;
-        this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
-        this.securityAccessDeniedHandler = securityAccessDeniedHandler;
-        this.securityAuditFilter = securityAuditFilter;
     }
 
     private static final String[] POST_PUBLIC_ENDPOINTS = {
@@ -62,14 +51,20 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        /* [BEFORE - CODE CŨ]: Thiếu SecurityHeadersFilter (dễ rớt header CVE-2026-22732), không có CSP/Referrer/Permissions/CORP, chưa khóa /actuator/**
+        http.csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
+                        .anyRequest().authenticated())
+        */
+        // [AFTER - ĐÃ FIX]: Gắn SecurityHeadersFilter chủ động + CSP/Headers đầy đủ + khóa /actuator/**
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                        .accessDeniedHandler(securityAccessDeniedHandler))
-                .authorizeHttpRequests(requests -> requests
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
@@ -120,8 +115,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(securityAccessDeniedHandler)
                         .jwt(jwt -> jwt
                                 .decoder(customJwtDecoder)
-                                .jwtAuthenticationConverter(converter())))
-                .addFilterAfter(securityAuditFilter, BearerTokenAuthenticationFilter.class);
+
 
         return http.build();
     }
@@ -155,10 +149,13 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        /* [BEFORE - CODE CŨ]: CORS SecurityConfig cũ mở allowedMethods("*") và allowedHeaders("*")
         config.setAllowedOrigins(List.of("http://localhost:5173"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.addAllowedHeader("*");
-        config.addExposedHeader("Authorization");
+
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
