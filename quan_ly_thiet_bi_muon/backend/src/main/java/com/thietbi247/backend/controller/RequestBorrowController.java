@@ -24,6 +24,15 @@ import java.util.List;
 public class RequestBorrowController {
     RequestBorrowService service;
 
+    // [CODE CU - BEFORE FIX Task #2]
+    // @PostMapping
+    // public ResponseEntity<RequestBorrowResponse> createRequestBorrow(@Valid @RequestBody RequestBorowRequest request) {
+    //     log.info(request.toString());
+    //     RequestBorrowResponse data = service.createRequestBorrow(request);
+    //     log.info(data.toString());
+    //     return ApiResponseUtil.success(data, SuccessCode.REQUEST_BORROW_CREATED);
+    // }
+    // [CODE MOI - AFTER FIX Task #2]
     @PostMapping
     public ResponseEntity<RequestBorrowResponse> createRequestBorrow(@Valid @RequestBody RequestBorowRequest request) {
         RequestBorrowResponse data = service.createRequestBorrow(request);
