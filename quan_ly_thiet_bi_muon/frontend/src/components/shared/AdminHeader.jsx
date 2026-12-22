@@ -15,15 +15,11 @@
     const handleLogout = async () => {
       try {
         await logoutApi();
-        sessionStorage.removeItem('accessToken'); // xoá token
-        setTokenState(null);
-        navigate('/login');
-      } catch (error) {
-        console.error('Lỗi khi đăng xuất:', error);
-        sessionStorage.removeItem('accessToken');
-        setTokenState(null);
-        navigate('/login');
+      } catch {
+        console.warn('Không thể thu hồi phiên trên máy chủ.');
       }
+      setTokenState(null);
+      navigate('/login');
     };
 
     return (

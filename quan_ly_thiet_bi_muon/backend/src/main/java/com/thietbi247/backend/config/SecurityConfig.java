@@ -1,13 +1,15 @@
 package com.thietbi247.backend.config;
 
+import com.thietbi247.backend.config.impl.CustomJwtDecoder;
+import com.thietbi247.backend.config.impl.JwtAuthenticationEntryPoint;
+import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -16,60 +18,72 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import com.thietbi247.backend.config.impl.CustomJwtDecoder;
-import com.thietbi247.backend.config.impl.JwtAuthenticationEntryPoint;
 
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
+import static org.springframework.http.HttpMethod.*;
+
 @Configuration
-@EnableWebSecurity
-@EnableMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    private final CustomJwtDecoder customJwtDecoder;
-    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, CustomJwtDecoder decoder,
+                                          JwtAuthenticationEntryPoint errors) throws Exception {
+        // Only bearer tokens in Authorization headers are accepted. No session authentication.
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(errors).accessDeniedHandler(errors))
+                .authorizeHttpRequests(requests -> requests
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(POST, "/api/auth/token", "/api/auth/introspect",
+                                "/api/auth/logout", "/api/chat_AI").permitAll()
+                        .requestMatchers(GET, "/api/admin/category", "/api/admin/device",
+                                "/api/admin/device/{name}").permitAll()
 
-    public SecurityConfig(@Lazy CustomJwtDecoder customJwtDecoder,
-            JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint) {
-        this.customJwtDecoder = customJwtDecoder;
-        this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
+                        // These self-service routes share the legacy /admin prefix.
+                        .requestMatchers(GET, "/api/admin/employee/myinfo")
+                                .hasAnyRole("ADMIN", "EMPLOYEE", "TECHNICIAN")
+                        .requestMatchers(GET, "/api/admin/category/{id}").hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(GET, "/api/admin/history/myInfo", "/api/admin/history/my-request-borrow",
+                                "/api/admin/history/my-return-device", "/api/admin/history/my-error-report",
+                                "/api/admin/notification/myinfo", "/api/admin/notification/unread-count",
+                                "/api/admin/request_borrow/myInfo", "/api/admin/request_borrow/not-returned",
+                                "/api/admin/return_device/myInfo", "/api/admin/error_report/myInfo")
+                                .hasRole("EMPLOYEE")
+                        .requestMatchers(POST, "/api/admin/request_borrow", "/api/admin/return_device",
+                                "/api/admin/error_report").hasRole("EMPLOYEE")
+                        .requestMatchers(DELETE, "/api/admin/notification/{id}", "/api/admin/request_borrow/{id}")
+                                .hasRole("EMPLOYEE")
+                        .requestMatchers(GET, "/api/admin/task/my_task", "/api/admin/task/my_task_history",
+                                "/api/admin/task/my_task_progress").hasRole("TECHNICIAN")
+                        .requestMatchers(PUT, "/api/admin/task").hasRole("TECHNICIAN")
+                        .requestMatchers("/api/admin/**", "/api/images/upload").hasRole("ADMIN")
+                        .anyRequest().denyAll())
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors)
+                        .jwt(jwt -> jwt.decoder(decoder).jwtAuthenticationConverter(converter())));
+        return http.build();
     }
 
-    private final String[] POST_PUBLIC_ENDPOINTS = {
-            "/api/admin/category",
-            "/api/admin/device",
-            "/api/admin/employee",
-            "/api/auth/token",
-            "/api/auth/introspect",
-            "/api/auth/logout",
-            "/api/chat_AI"
-    };
-
-    private final String[] GET_PUBLIC_ENDPOINTS = {
-            "/api/admin/category",
-            "/api/admin/device",
-            "/api/admin/device/**"
-    };
-
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // chỉ cho preflight
-                        .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                        .jwt(jwt -> jwt
-                                .decoder(customJwtDecoder)
-                                .jwtAuthenticationConverter(converter()))
-
-                );
-
-        return http.build();
+    SecretKey jwtSigningKey(@Value("${jwt.signer_key:}") String key) throws NoSuchAlgorithmException {
+        if (key.isBlank()) {
+            // Single-instance local development only. A restart invalidates all previous tokens.
+            return KeyGenerator.getInstance("HmacSHA512").generateKey();
+        }
+        byte[] bytes = key.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 64) {
+            throw new IllegalArgumentException("JWT_SIGNER_KEY must contain at least 64 bytes for HS512");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA512");
     }
 
     @Bean
@@ -79,13 +93,12 @@ public class SecurityConfig {
 
     @Bean
     JwtAuthenticationConverter converter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        authoritiesConverter.setAuthorityPrefix("");
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthorityPrefix("");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;
     }
-
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -93,12 +106,11 @@ public class SecurityConfig {
         config.setAllowCredentials(true);
         config.setAllowedOrigins(List.of("http://localhost:5173"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.addAllowedHeader("*"); // cho phép tất cả header
-        config.addExposedHeader("Authorization"); // nếu muốn client đọc header này
+        config.addAllowedHeader("*");
+        config.addExposedHeader("Authorization");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
     }
-
 }

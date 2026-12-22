@@ -1,0 +1,29 @@
+[Before]  AccessControlRegressionTest   /   MockMvc + H2
+Backend    d5f4886b750de4c76601b817b2a2e0c8f78f3c79
+
+actor | request or event | request body | HTTP or result | response body or database snapshot
+
+ACL | alice | POST /api/admin/return_device | {"requestBorrow_id":"bb"} | 201 | {"code":1000,"message":"Return Device created successfully","status":"CREATED","data":{"id":"48b7d194-fbef-45f2-a97f-70707dfb1f52","returnDate":"2026-12-15T20:34:23.556349758","user":{"id":"ua","userName":"alice","email":null,"phone":null,"address":null,"room":null,"roles":null},"device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null}},"timestamp":"20:34:23 15-12-2026"}
+ACL | alice | DB return_device | - | flush | hb.changed=1 approvals=5 histories=5
+ACL | alice | POST /api/admin/error_report | {"requestBorrow_id":"bb"} | 201 | {"code":1000,"message":"Error report created successfully","status":"CREATED","data":{"id":"fff328f1-c3aa-4df4-95f2-5802cefd1f01","description":null,"errorDate":"20:34:38 15/12/2026","device":"Test laptop","image":null,"status":"PENDING","technician":"","taskStatus":"","technicianNote":""},"timestamp":"20:34:38 15-12-2026"}
+ACL | alice | DB error_report | - | flush | hb.changed=1 approvals=5 histories=5
+ACL | alice | DELETE /api/admin/notification/nb | - | 404 |
+ACL | alice | DELETE /api/admin/request_borrow/pb | - | 200 | {"code":1000,"message":"Request Borrow deleted successfully","status":"OK","timestamp":"20:34:51 15-12-2026"}
+ACL | tech | GET /api/admin/history/my-error-report | - | 200 | {"code":1000,"message":"Error Borrow History listed successfully","status":"OK","data":[],"timestamp":"20:34:51 15-12-2026"}
+ACL | alice | GET /api/admin/history/myInfo | - | 200 | {"code":1000,"message":"Get History successfully","status":"OK","data":[{"id":"hpa","borrowDate":"2026-01-12T10:00:00","returnDate":null,"errorDate":null,"user":{"id":"ua","userName":"alice","email":null,"phone":null,"address":null,"room":null,"roles":null},"device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null},"approval":{"id":"apa","status":"PENDING","type":"REQUEST_BORROW","requestDate":"2026-01-12T10:00:00","requestBorrowId":"pa","device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null}}},{"id":"ha","borrowDate":"2026-01-10T09:00:00","returnDate":null,"errorDate":null,"user":{"id":"ua","userName":"alice","email":null,"phone":null,"address":null,"room":null,"roles":null},"device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null},"approval":{"id":"aa","status":"APPROVED","type":"REQUEST_BORROW","requestDate":"2026-01-10T09:00:00","requestBorrowId":"ba","device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null}}}],"timestamp":"20:34:55 15-12-2026"}
+ACL | alice | PUT /api/admin/approval | {"id":"apb","status":"APPROVED"} | 400 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/history | - | 400 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/approval | - | 400 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/return_device | - | 200 | {"code":1000,"message":"Return Device listed successfully","status":"OK","data":[],"timestamp":"20:34:55 15-12-2026"}
+ACL | alice | DELETE /api/admin/return_device | - | 200 | {"code":1000,"message":"Return Device deleted all successfully","status":"OK","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/task/history | - | 200 | {"code":1000,"message":"Task history listed successfully","status":"OK","data":[],"timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/notification | - | 400 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | GET /api/admin/request_borrow | - | 400 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"20:34:55 15-12-2026"}
+ACL | alice | SERVICE deleteNotification(nb) | - | returned | nb.rows=0
+ACL | guest | GET /api/admin/history/myInfo | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN"}
+
+[ERROR] Tests run: 16, Failures: 15, Errors: 0, Skipped: 0, Time elapsed: 59.21 s <<< FAILURE! -- in com.thietbi247.backend.access.AccessControlRegressionTest
+[ERROR] Tests run: 16, Failures: 15, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  01:06 min
+[INFO] Finished at: 2026-12-15T20:35:00+07:00

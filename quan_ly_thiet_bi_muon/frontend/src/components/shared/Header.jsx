@@ -32,7 +32,7 @@ const Header = () => {
       if (tk) {
         try {
           const decoded = jwtDecode(tk);
-          setUsername(decoded.username || decoded.name || 'Tài khoản');
+          setUsername(decoded.sub || decoded.username || decoded.name || 'Tài khoản');
         } catch {
           setUsername('Tài khoản');
         }
@@ -50,10 +50,11 @@ const Header = () => {
   }, []);
 
   const handleLogout = async () => {
-    await logoutApi();
-    sessionStorage.removeItem('accessToken');
-    setToken(null);
-    window.dispatchEvent(new Event('tokenChanged'));
+    try {
+      await logoutApi();
+    } catch {
+      console.warn('Không thể thu hồi phiên trên máy chủ.');
+    }
     navigate('/login');
   };
 

@@ -1,0 +1,45 @@
+PASS | Guest redirected to login for admin approval
+HTTP | POST /thietbi247/api/auth/token 200
+HTTP | GET /thietbi247/api/admin/device 200
+HTTP | GET /thietbi247/api/admin/notification/unread-count 200
+PASS | Sign in as alice and redirect to /
+HTTP | GET /thietbi247/api/admin/device 200
+PASS | Employee redirected from admin area before loading approvals
+HTTP | GET /thietbi247/api/admin/notification/unread-count 200
+PASS | Employee redirected from technician area
+HTTP | GET /thietbi247/api/admin/history/myInfo 200
+PASS | Alice sees her two history rows
+HTTP | GET /thietbi247/api/admin/notification/myinfo 200
+PASS | Alice sees her own notification only
+HTTP | POST /thietbi247/api/auth/token 200
+HTTP | GET /thietbi247/api/admin/notification/unread-count 200
+HTTP | GET /thietbi247/api/admin/device 200
+PASS | Sign in as bob and redirect to /
+HTTP | GET /thietbi247/api/admin/notification/myinfo 200
+PASS | Bob sees his own notification only
+HTTP | POST /thietbi247/api/auth/token 200
+PASS | Sign in as manager and redirect to /admin
+HTTP | GET /thietbi247/api/admin/approval 200
+PASS | Administrator sees four requests
+HTTP | PUT /thietbi247/api/admin/approval 200
+HTTP | GET /thietbi247/api/admin/approval 200
+PASS | Administrator approves only the pending request from Alice
+HTTP | POST /thietbi247/api/auth/token 200
+HTTP | GET /thietbi247/api/admin/device 200
+HTTP | GET /thietbi247/api/admin/notification/unread-count 200
+PASS | Sign in as alice and redirect to /
+HTTP | GET /thietbi247/api/admin/history/myInfo 200
+PASS | Alice now sees the decision
+HTTP | POST /thietbi247/api/admin/return_device 201
+HTTP | GET /thietbi247/api/admin/history/myInfo 200
+PASS | Owner submits return and sees her additional history row
+HTTP | POST /thietbi247/api/auth/token 200
+HTTP | GET /thietbi247/api/admin/task/my_task 200
+PASS | Sign in as tech and redirect to /technician
+PASS | Technician sees assigned device
+PASS | Technician redirected from admin area
+HTTP | GET /thietbi247/api/admin/task/my_task 200
+HTTP | POST /thietbi247/api/auth/logout 200
+PASS | Technician logout protects task history
+PASS | No JavaScript exceptions
+PASS | All observed backend operations completed successfully

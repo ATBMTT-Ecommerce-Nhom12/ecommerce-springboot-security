@@ -14,10 +14,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +27,13 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 @RequiredArgsConstructor
-@Slf4j
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 
 public class UserService {
     UserMapper mapper;
     UserRepository repository;
+    CurrentUser currentUser;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
 
@@ -73,19 +70,16 @@ public class UserService {
         repository.delete(user);
     }
 
-    @PostAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse getUser(String id) {
-        log.info("In method getUser");
         User user = repository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
         return mapper.toUserResponse(user);
     }
 
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE', 'TECHNICIAN')")
     public UserResponse getMyInfo() {
-        var info = SecurityContextHolder.getContext().getAuthentication();
-        User user = repository.findByUserName(info.getName()).orElseThrow(() ->
-                new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+        User user = currentUser.require();
         return mapper.toUserResponse(user);
     }
 
@@ -104,21 +98,15 @@ public class UserService {
         return mapper.toUserResponse(user);
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> getAllUser() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        log.info("Username: " + auth.getName());
-        auth.getAuthorities().forEach(role -> {
-            log.info(role.getAuthority());
-        });
         List<User> users = repository.findAll();
 
         return users.stream().map(mapper::toUserResponse).collect(Collectors.toList());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public List<UserResponse> getAllTechnician(){
+    public List<UserResponse> getAllTechnician() {
         Set<User> technicians = repository.findAllByRoles_Name(RoleType.TECHNICIAN.name());
         if (technicians.isEmpty()) {
             new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS);
