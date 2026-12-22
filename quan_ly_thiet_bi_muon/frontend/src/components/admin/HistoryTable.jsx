@@ -1,6 +1,7 @@
 // src/components/history/HistoryTable.js
 import { format } from 'date-fns';
 import viLocale from 'date-fns/locale/vi';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 import {
   FaClock,
   FaCheckCircle,
@@ -102,9 +103,9 @@ const HistoryTable = ({ histories = [] }) => {   // ✅ default là mảng rỗn
 
               {/* Thiết bị */}
               <td className="px-5 py-4 flex items-center space-x-3">
-                {item.device?.image && (
+                {item.device?.image && sanitizeSafeUrl(item.device.image) && (
                   <img
-                    src={item.device.image}
+                    src={sanitizeSafeUrl(item.device.image)}
                     alt={item.device.productName}
                     className="w-12 h-12 rounded-lg object-cover"
                   />

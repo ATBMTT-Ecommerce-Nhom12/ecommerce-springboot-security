@@ -42,13 +42,6 @@ public enum ErrorCode {
     UNAUTHORIZED(1003, "You don't have permission", HttpStatus.FORBIDDEN),// Không đủ quyền
     APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST),
 
-    FILE_MISSING(1020, "File is missing or empty", HttpStatus.BAD_REQUEST),
-    FILE_NAME_INVALID(1021, "File name is invalid", HttpStatus.BAD_REQUEST),
-    FILE_TYPE_NOT_ALLOWED(1022, "File type is not allowed", HttpStatus.UNSUPPORTED_MEDIA_TYPE),
-    FILE_TOO_LARGE(1023, "File exceeds the allowed size", HttpStatus.PAYLOAD_TOO_LARGE),
-    FILE_UNREADABLE(1024, "File could not be read", HttpStatus.BAD_REQUEST),
-    FILE_STORAGE_NOT_CONFIGURED(1025, "File storage is not configured", HttpStatus.SERVICE_UNAVAILABLE),
-    FILE_STORAGE_FAILED(1026, "File could not be stored", HttpStatus.INTERNAL_SERVER_ERROR);
 
 
 

@@ -1,19 +1,10 @@
 spring:
   datasource:
-    # Override for local runs; no credentials are committed.
-    url: ${DB_URL:jdbc:mysql://localhost:3306/thietbi247}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
 
-  servlet:
-    multipart:
-      # Mirrored by FileSafety.MAX_IMAGE_BYTES. The container rejects larger bodies early.
-      max-file-size: 5MB
-      max-request-size: 6MB
 
   ai:
     openai:
-      api-key: ${GEMINI_KEY}
+      api-key: ${GEMINI_KEY:}
       chat:
         base-url: https://generativelanguage.googleapis.com
         completions-path: /v1beta/openai/chat/completions
@@ -21,8 +12,7 @@ spring:
           model: gemini-2.0-flash
 
   jpa:
-    # SQL logging is development-only; it can print request data into the logs.
-    show-sql: ${JPA_SHOW_SQL:false}
+
     hibernate:
       ddl-auto: update
 
@@ -30,16 +20,7 @@ server:
   port: 8081
   servlet:
     context-path: /thietbi247
-  error:
-    # Never echo exception messages, stack traces or bindings in the default error body.
-    include-message: never
-    include-stacktrace: never
-    include-binding-errors: never
-    include-exception: false
 
-jwt:
-  # Supply JWT_SIGNER_KEY (>= 64 bytes for HS512). The committed value is compromised.
-  signer_key: ${JWT_SIGNER_KEY}
 
 cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:}

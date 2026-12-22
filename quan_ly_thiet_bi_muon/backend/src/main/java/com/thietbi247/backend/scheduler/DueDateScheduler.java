@@ -6,6 +6,7 @@ import com.thietbi247.backend.entity.RequestBorrow;
 import com.thietbi247.backend.entity.Approval;
 import com.thietbi247.backend.repository.NotificationRepository;
 import com.thietbi247.backend.repository.RequestBorrowRepository;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -51,8 +52,11 @@ public class DueDateScheduler {
                         approval, "quá hạn");
 
                 if (!alreadyNotified) {
+                    // [BEFORE - CODE CŨ]: .content("⚠️ Thiết bị '" + request.getDevice().getProductName() + ...)
+                    // [AFTER - ĐÃ FIX]: Làm sạch productName trước khi sinh thông báo quá hạn
+                    String safeProductName = HtmlSanitizerUtil.sanitizePlainText(request.getDevice().getProductName());
                     Notification notification = Notification.builder()
-                            .content("⚠️ Thiết bị '" + request.getDevice().getProductName() +
+                            .content("Thiết bị '" + safeProductName +
                                     "' bạn mượn đã quá hạn trả từ ngày " +
                                     dueDate.toLocalDate() + ". Vui lòng liên hệ để trả thiết bị.")
                             .notificationDate(LocalDateTime.now())

@@ -7,6 +7,7 @@ import com.thietbi247.backend.entity.Category;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.mapper.CategoryMapper;
 import com.thietbi247.backend.repository.CategoryRepository;
+import com.thietbi247.backend.util.HtmlSanitizerUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,10 @@ public class CategoryService {
 
 
     public CategoryReponse createCategory(CategoryCreatResquest resquest) {
+        // [BEFORE - CODE CŨ]: Category category = mapper.toCategory(resquest); (chưa lọc XSS tên danh mục)
+        // [AFTER - ĐÃ FIX]: Làm sạch category_name và từ chối HTTP 400 nếu rỗng sau khi cắt mã độc
         Category category = mapper.toCategory(resquest);
+        category.setCategory_name(HtmlSanitizerUtil.sanitizeRequiredPlainText(resquest.getCategory_name()));
         category.setUpdated_at(LocalDateTime.now());
         repository.save(category);
         return mapper.toCategoryReponse(category);

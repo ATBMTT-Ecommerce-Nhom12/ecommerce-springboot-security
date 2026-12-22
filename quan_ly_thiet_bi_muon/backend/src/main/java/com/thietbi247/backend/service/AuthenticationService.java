@@ -16,6 +16,9 @@ import com.thietbi247.backend.entity.User;
 import com.thietbi247.backend.exception.AppException;
 import com.thietbi247.backend.repository.InvalidatedTokenRepository;
 import com.thietbi247.backend.repository.UserRepository;
+import com.thietbi247.backend.security.SecurityAuditLogger;
+import com.thietbi247.backend.security.SecurityAuditLogger.SecurityEventType;
+import com.thietbi247.backend.security.SecurityAuditLogger.Severity;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -43,6 +46,7 @@ public class AuthenticationService {
     PasswordEncoder passwordEncoder;
     UserRepository repository;
     InvalidatedTokenRepository invalidatedTokenRepository;
+    SecurityAuditLogger securityAuditLogger;
 
     @NonFinal
     @Value("${jwt.signer_key}")
@@ -62,13 +66,34 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-        var user = repository.findByUserName(request.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+        String username = request != null ? request.getUsername() : null;
+        var user = repository.findByUserName(username)
+                .orElseThrow(() -> {
+                    securityAuditLogger.logCurrentRequest(
+                            SecurityEventType.AUTH_LOGIN_FAILURE,
+                            Severity.MEDIUM,
+                            username,
+                            "Login failed: account not found"
+                    );
+                    return new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS);
+                });
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            securityAuditLogger.logCurrentRequest(
+                    SecurityEventType.AUTH_LOGIN_FAILURE,
+                    Severity.MEDIUM,
+                    user.getUserName(),
+                    "Login failed: invalid password"
+            );
             throw new AppException(ErrorCode.INVALID_PASSWORD);
         }
 
         String token = generateToken(user);
+        securityAuditLogger.logCurrentRequest(
+                SecurityEventType.AUTH_LOGIN_SUCCESS,
+                Severity.LOW,
+                user.getUserName(),
+                "Login succeeded"
+        );
         return AuthenticationResponse.builder()
                 .isAuthenticated(true)
                 .token(token)
