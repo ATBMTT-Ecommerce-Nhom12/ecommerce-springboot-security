@@ -31,6 +31,7 @@ public class CategoryService {
     CategoryMapper mapper;
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     public CategoryReponse createCategory(CategoryCreatResquest resquest) {
         // [BEFORE - CODE CŨ]: Category category = mapper.toCategory(resquest); (chưa lọc XSS tên danh mục)
         // [AFTER - ĐÃ FIX]: Làm sạch category_name và từ chối HTTP 400 nếu rỗng sau khi cắt mã độc
@@ -61,7 +62,7 @@ public class CategoryService {
         repository.deleteAll();
     }
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     public CategoryReponse getCategory(String id) {
         Category category = repository.findById(id).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTS));
         return mapper.toCategoryReponse(category);

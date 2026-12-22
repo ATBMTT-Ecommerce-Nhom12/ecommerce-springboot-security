@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, String> {
-    Optional<Notification> findByUser_Id(String id);
+    Optional<Notification> findByIdAndUser(String id, User user);
     boolean existsByApprovalAndContentContaining(Approval approval, String keyword);
     boolean existsByApproval(Approval approval);
     List<Notification> findAllByUser(User user);

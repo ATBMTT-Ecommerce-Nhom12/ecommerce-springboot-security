@@ -12,6 +12,8 @@ public enum ErrorCode {
     EMPLOYEE_EXISTS(1001, "Employee already exists", HttpStatus.BAD_REQUEST),
     EMAIL_EXISTS(1001, "Email already exists", HttpStatus.BAD_REQUEST),
     CATEGORY_NOT_EXISTS(1001, "Category not exists", HttpStatus.BAD_REQUEST),
+    RESOURCE_NOT_FOUND(1005, "Resource not found", HttpStatus.NOT_FOUND),
+    REQUEST_STATE_CONFLICT(1011, "Operation not allowed in the current state", HttpStatus.CONFLICT),
     HISTORY_NOT_EXISTS(1001, "History not exists", HttpStatus.BAD_REQUEST),
     NOTIFICATION_NOT_EXISTS(1001, "Notification not exists", HttpStatus.BAD_REQUEST),
     DEVICE_NOT_EXISTS(1001, "Device not exists", HttpStatus.BAD_REQUEST),

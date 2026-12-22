@@ -6,6 +6,7 @@ import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,8 +20,6 @@ public class CloudinaryService {
     @Autowired
     private Cloudinary cloudinary;
 
-    @Autowired
-    private FileSafety fileSafety;
 
     public String uploadFile(MultipartFile file) throws IOException {
         // Reject anything that is not a small, real image before the bytes leave the server.

@@ -1,14 +1,8 @@
 package com.thietbi247.backend.config;
 
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,60 +20,19 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+import static org.springframework.http.HttpMethod.*;
+
 @Configuration
-@EnableWebSecurity
-@EnableMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    private final CustomJwtDecoder customJwtDecoder;
-    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    }
-
-    private static final String[] POST_PUBLIC_ENDPOINTS = {
-            "/api/auth/token",
-            "/api/auth/introspect",
-            "/api/auth/logout",
-            "/api/chat_AI"
-    };
-
-    private static final String[] GET_PUBLIC_ENDPOINTS = {
-            "/api/admin/category",
-            "/api/admin/device",
-            "/api/admin/device/{name}"
-    };
-
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        /* [BEFORE - CODE CŨ]: Thiếu SecurityHeadersFilter (dễ rớt header CVE-2026-22732), không có CSP/Referrer/Permissions/CORP, chưa khóa /actuator/**
-        http.csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
-                        .anyRequest().authenticated())
-        */
-        // [AFTER - ĐÃ FIX]: Gắn SecurityHeadersFilter chủ động + CSP/Headers đầy đủ + khóa /actuator/**
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(errors).accessDeniedHandler(errors))
+                .authorizeHttpRequests(requests -> requests
 
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
-                        // Actuator hardening: minimal health probe only; all other actuator endpoints require ADMIN
-                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers("/actuator/**").hasRole("ADMIN")
-                        // Controlled file download requires authentication
-                        .requestMatchers(HttpMethod.GET, "/api/files/**")
-                                .hasAnyRole("ADMIN", "EMPLOYEE", "TECHNICIAN")
-                        // Self-service employee & technician routes under legacy /api/admin prefix
-                        .requestMatchers(HttpMethod.GET, "/api/admin/employee/myinfo")
-                                .hasAnyRole("ADMIN", "EMPLOYEE", "TECHNICIAN")
-                        .requestMatchers(HttpMethod.GET, "/api/admin/category/{id}")
-                                .hasAnyRole("ADMIN", "EMPLOYEE")
-                        .requestMatchers(HttpMethod.GET,
                                 "/api/admin/history/myInfo",
                                 "/api/admin/history/my-request-borrow",
                                 "/api/admin/history/my-return-device",
@@ -117,6 +70,8 @@ public class SecurityConfig {
                                 .decoder(customJwtDecoder)
 
 
+
+
         return http.build();
     }
 
@@ -132,16 +87,29 @@ public class SecurityConfig {
     }
 
     @Bean
+    SecretKey jwtSigningKey(@Value("${jwt.signer_key:}") String key) throws NoSuchAlgorithmException {
+        if (key.isBlank()) {
+            // Single-instance local development only. A restart invalidates all previous tokens.
+            return KeyGenerator.getInstance("HmacSHA512").generateKey();
+        }
+        byte[] bytes = key.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 64) {
+            throw new IllegalArgumentException("JWT_SIGNER_KEY must contain at least 64 bytes for HS512");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA512");
+    }
+
+    @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
     }
 
     @Bean
     JwtAuthenticationConverter converter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        authoritiesConverter.setAuthorityPrefix("");
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthorityPrefix("");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;
     }
 

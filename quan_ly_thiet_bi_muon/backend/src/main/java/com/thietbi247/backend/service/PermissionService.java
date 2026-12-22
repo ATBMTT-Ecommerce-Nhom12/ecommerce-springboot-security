@@ -35,7 +35,7 @@ public class PermissionService {
     PermissionRepository repository;
     PermissionMapper mapper;
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasRole('ADMIN')")
     public PermissionResponse createPermission(PermissionRequest request) {
         Permission permission = mapper.toPermission(request);
         repository.save(permission);
@@ -48,7 +48,7 @@ public class PermissionService {
          return permission.stream().map(mapper::toPermissionResponse).toList();
     }
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasRole('ADMIN')")
     public  void deletePermission(String permission){
         repository.deleteById(permission);
     }

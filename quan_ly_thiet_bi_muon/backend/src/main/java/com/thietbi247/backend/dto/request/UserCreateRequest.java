@@ -18,7 +18,7 @@ public class UserCreateRequest {
     @Email
     String email;
 
-    @Size(min = 8, message = "INVALID_PASSWORD")
+    @Size(min = 8, message = "PASSWORD_TOO_SHORT")
     String password;
     String phone;
     String address;

@@ -22,6 +22,7 @@ server:
     context-path: /thietbi247
 
 
+
 cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:}
   api-key: ${CLOUDINARY_API_KEY:}

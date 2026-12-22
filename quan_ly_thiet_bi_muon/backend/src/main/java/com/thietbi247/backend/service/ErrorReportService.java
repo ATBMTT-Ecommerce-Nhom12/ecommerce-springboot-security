@@ -15,55 +15,41 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
-@Slf4j
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ErrorReportService {
     ErrorReportMapper mapper;
     ErrorReportRepository repository;
-    UserRepository userRepository;
+    CurrentUser currentUser;
+    BorrowAccess borrowAccess;
     ApprovalRepository approvalRepository;
     HistoryRepository historyRepository;
-    DeviceRepository deviceRepository;
-    RequestBorrowRepository  requestBorrowRepository;
 
     @PreAuthorize("hasRole('EMPLOYEE')")
     public ErrorReportResponse createErrorReport(ErrorReportRequest request) {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        User user = userRepository.findByUserName(auth.getName())
-                .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+        User user = currentUser.require();
 
-        RequestBorrow requestBorrow = requestBorrowRepository.findById(request.getRequestBorrow_id()).orElseThrow(() ->
-                new AppException(ErrorCode.REQUEST_BORROW_NOT_EXISTS));
-        requestBorrow.setErrorDate(LocalDateTime.now());
-        requestBorrowRepository.save(requestBorrow);
-
-        Approval approvalRequest = approvalRepository.findByRequestBorrowId(requestBorrow.getId()).orElseThrow(() ->
-                new AppException(ErrorCode.APPROVAL_NOT_EXISTS));
-
-        if (approvalRequest.getStatus() != ApprovalStatus.APPROVED) {
-            throw new AppException(ErrorCode.APPROVAL_NOT_EXISTS);
+        RequestBorrow requestBorrow = borrowAccess.requireActive(request.getRequestBorrow_id(), user);
+        if (requestBorrow.getErrorReport() != null) {
+            throw new AppException(ErrorCode.REQUEST_STATE_CONFLICT);
         }
 
-        History historyRequest = historyRepository.findByRequestBorrowId(request.getRequestBorrow_id());
-        historyRequest.setErrorDate(LocalDateTime.now());
-        historyRepository.save(historyRequest);
-
-        Device device = deviceRepository.findById(requestBorrow.getDevice().getId()).orElseThrow(() ->
-                new AppException(ErrorCode.DEVICE_NOT_EXISTS));
+        LocalDateTime now = LocalDateTime.now();
+        Device device = requestBorrow.getDevice();
+        requestBorrow.setErrorDate(now);
+        requestBorrow.getHistory().setErrorDate(now);
 
         // [BEFORE - CODE CŨ]: ErrorReport errorReport = mapper.toErrorReport(request); (lưu thẳng request.getDescription() chứa <script>/<img onerror> xuống DB)
         // [AFTER - ĐÃ FIX]: Làm sạch mã độc & từ chối HTTP 400 nếu chuỗi rỗng sau khi loại bỏ XSS
@@ -71,13 +57,13 @@ public class ErrorReportService {
         errorReport.setDescription(HtmlSanitizerUtil.sanitizeRequiredPlainText(request.getDescription()));
         errorReport.setRequestBorrow(requestBorrow);
         errorReport.setUser(user);
-        errorReport.setErrorDate(LocalDateTime.now());
+        errorReport.setErrorDate(now);
         errorReport = repository.save(errorReport);
-
+        requestBorrow.setErrorReport(errorReport);
 
         Approval approval = Approval.builder()
                 .status(ApprovalStatus.PENDING)
-                .requestDate(LocalDateTime.now())
+                .requestDate(now)
                 .user(user)
                 .type(ApprovalType.ERROR_REPORT)
                 .errorReport(errorReport)
@@ -85,21 +71,18 @@ public class ErrorReportService {
                 .build();
         approval = approvalRepository.save(approval);
 
-
         History history = History.builder()
-                .borrowDate(LocalDateTime.now())
-                .errorDate(LocalDateTime.now())
+                .borrowDate(requestBorrow.getBorrowDate())
+                .errorDate(now)
                 .user(user)
                 .device(device)
                 .errorReport(errorReport)
                 .approval(approval)
                 .build();
-        history = historyRepository.save(history);
-
+        historyRepository.save(history);
 
         return mapper.toErrorReportResponse(errorReport);
     }
-
 
     @PreAuthorize("hasRole('ADMIN')")
     public List<ErrorReportResponse> getAllErrorReport() {
@@ -131,25 +114,18 @@ public class ErrorReportService {
         repository.deleteAll(reports);
     }
 
-
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public List<ErrorReportResponse> getInfo(){
-        var info = SecurityContextHolder.getContext().getAuthentication();
-        User user = userRepository.findByUserName(info.getName()).orElseThrow(() ->
-                new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+    public List<ErrorReportResponse> getInfo() {
+        User user = currentUser.require();
 
         List<ErrorReport> errorReports = repository.findAllByUser(user);
-        if (errorReports.isEmpty()) {
-            throw new AppException(ErrorCode.ERROR_REPORT_NOT_EXISTS);
-        }
         return errorReports.stream().map(mapper::toErrorReportResponse)
                 .sorted(Comparator.comparing(ErrorReportResponse::getErrorDate).reversed())
                 .collect(Collectors.toList());
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
-    public List<AdminErrorReportResponse> getErrorReportApproved(){
+    public List<AdminErrorReportResponse> getErrorReportApproved() {
         List<ErrorReport> report = repository.findAllApprovedErrorReports();
         return report.stream().map(mapper::toAdminErrorReportResponse)
                 .sorted(Comparator.comparing(AdminErrorReportResponse::getErrorDate).reversed())
