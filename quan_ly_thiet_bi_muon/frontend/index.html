@@ -4,7 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vite App</title>
+  <!-- [BEFORE - CODE CŨ]: Thiếu thẻ meta CSP và Referrer-Policy dự phòng -->
+  <!-- [AFTER - ĐÃ FIX]: Bổ sung meta Referrer-Policy và Content-Security-Policy -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https:; connect-src 'self' http://localhost:8081 http://localhost:5173 ws://localhost:5173; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+  />
+  <title>Thiết Bị 247 - Quản lý thiết bị an toàn</title>
 
 
   <!-- Favicon -->

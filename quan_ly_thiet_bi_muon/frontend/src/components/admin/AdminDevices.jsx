@@ -9,6 +9,7 @@ import {
 } from '../../services/admin/DeviceService';
 import { getCategoriesApi } from '../../services/admin/CategoryService';
 import { uploadImageApi } from '../../services/config/UploadService';
+import { sanitizeSafeUrl } from '../../utils/sanitizeHtml';
 
 const AdminDevices = () => {
   const [devices, setDevices] = useState([]);
@@ -198,9 +199,9 @@ const AdminDevices = () => {
                         {device.category?.name || device.categoryId || ''}
                       </td>
                       <td className='px-4 py-3'>
-                        {device.image && (
+                        {sanitizeSafeUrl(device.image) && (
                           <img
-                            src={device.image}
+                            src={sanitizeSafeUrl(device.image)}
                             alt={device.productName}
                             className='w-16 h-16 object-cover rounded'
                           />
@@ -305,9 +306,9 @@ const AdminDevices = () => {
               {uploading && (
                 <p className='text-gray-500'>⏳ Đang upload ảnh...</p>
               )}
-              {deviceForm.image && (
+              {sanitizeSafeUrl(deviceForm.image) && (
                 <img
-                  src={deviceForm.image}
+                  src={sanitizeSafeUrl(deviceForm.image)}
                   alt='preview'
                   className='w-24 h-24 object-cover rounded mt-2'
                 />

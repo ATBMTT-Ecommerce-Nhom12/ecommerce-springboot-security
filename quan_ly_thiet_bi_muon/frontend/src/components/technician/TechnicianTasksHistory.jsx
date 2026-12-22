@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TaskService from "../../services/technician/DashboardService";
 import { FaHistory } from "react-icons/fa";
+import { sanitizeSafeUrl } from "../../utils/sanitizeHtml";
 
 const TaskHistory = () => {
   const [history, setHistory] = useState([]);
@@ -117,7 +118,7 @@ const TaskHistory = () => {
                       <td className="px-4 py-3">{item.reportedBy || "—"}</td>
                       <td className="px-4 py-3 flex items-center gap-3">
                         <img
-                          src={item.image}
+                          src={sanitizeSafeUrl(item.image, "/fallback-image.jpg")}
                           alt={item.productName}
                           className="w-16 h-16 object-cover rounded-xl border"
                         />
