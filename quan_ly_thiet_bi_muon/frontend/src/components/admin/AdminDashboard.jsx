@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaLaptop,
@@ -10,8 +9,6 @@ import {
 } from 'react-icons/fa';
 
 const AdminDashboard = () => {
-  const adminName = localStorage.getItem('adminName') || 'Quản trị viên';
-
   const cards = [
     {
       title: 'Quản lý thiết bị',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DeviceList from './DeviceList';
 import { getScopeFromToken, getToken } from '../../services/config/session';
@@ -8,8 +8,9 @@ import hero1 from '../../assets/slide/dienthoai.jpg';
 import hero2 from '../../assets/slide/macbook.jpg';
 import hero3 from '../../assets/slide/apple.jpg';
 
+const images = [hero1, hero2, hero3];
+
 const HomePage = () => {
-  const images = [hero1, hero2, hero3];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0); // số lượng thông báo chưa đọc
 

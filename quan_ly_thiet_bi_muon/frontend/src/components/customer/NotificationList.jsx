@@ -1,8 +1,7 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import { getMyNotifications } from '../../services/user/NotificationService';
 import dayjs from 'dayjs';
 import {
-  MdNotificationsActive,
   MdCheckCircle,
   MdCancel,
   MdHourglassEmpty,

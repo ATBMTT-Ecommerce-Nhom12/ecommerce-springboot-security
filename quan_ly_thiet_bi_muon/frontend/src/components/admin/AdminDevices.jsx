@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminDevices.jsx
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
 import {
   getDevicesApi,

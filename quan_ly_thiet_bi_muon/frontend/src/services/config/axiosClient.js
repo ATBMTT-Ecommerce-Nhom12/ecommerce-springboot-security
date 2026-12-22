@@ -1,8 +1,11 @@
 import axios from 'axios';
 import { clearSession, getToken } from './session';
 
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/thietbi247/api';
+
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:8081/thietbi247/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 

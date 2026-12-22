@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Monitor, Info } from 'lucide-react';
 import { FaCheckCircle, FaTools, FaTimesCircle, FaExclamationTriangle, FaPaperPlane } from 'react-icons/fa';
 import { MdClose } from 'react-icons/md';
 import { searchDevicesApi } from '../../services/admin/DeviceService';
 import { addRequestBorrowApi } from '../../services/user/RequestBorrowService';
+import DeviceImage from '../shared/DeviceImage';
 
 const ProductDetailView = () => {
   const { keyword } = useParams(); // keyword luôn cập nhật khi URL thay đổi
@@ -16,39 +17,43 @@ const ProductDetailView = () => {
   const [borrowReason, setBorrowReason] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [requested, setRequested] = useState(false);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 9;
+  const [submitting, setSubmitting] = useState(false);
 
   // fetch dữ liệu mỗi lần keyword thay đổi
   useEffect(() => {
+    const controller = new AbortController();
     const fetchDevices = async () => {
       setLoading(true);
+      setError(null);
+      setDevices([]);
+      setSelectedDevice(null);
       try {
-        const data = await searchDevicesApi(keyword || '');
-        setDevices(data);
+        const data = await searchDevicesApi(keyword, controller.signal);
+        if (!controller.signal.aborted) setDevices(data);
       } catch (err) {
-        console.error(err);
-        setError(err.message || 'Không thể tải thiết bị');
-        setDevices([]);
+        if (!controller.signal.aborted) {
+          setError(err.response?.data?.message || 'Không thể tải thiết bị. Vui lòng thử lại.');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     fetchDevices();
-  }, [keyword]); // chỉ phụ thuộc keyword từ URL
+    return () => controller.abort();
+  }, [keyword]);
 
   const handleRequest = () => {
-    if (!borrowReason || !dueDate) {
+    if (!borrowReason.trim() || !dueDate) {
       alert('⚠️ Vui lòng nhập đầy đủ lý do và hạn trả.');
       return;
     }
     const requestData = {
       device_id: selectedDevice.id,
       deviceName: selectedDevice.name || selectedDevice.productName,
-      borrowReason,
+      borrowReason: borrowReason.trim(),
       dueDate,
     };
+    setSubmitting(true);
     addRequestBorrowApi(requestData)
       .then(() => {
         setRequested(true);
@@ -57,7 +62,8 @@ const ProductDetailView = () => {
       .catch((err) => {
         console.error(err);
         alert('❌ Lỗi khi gửi yêu cầu mượn.');
-      });
+      })
+      .finally(() => setSubmitting(false));
   };
 
   const getStatusUI = (status) => {
@@ -75,15 +81,6 @@ const ProductDetailView = () => {
     );
   };
 
-  const filteredDevices = devices.filter((d) =>
-    (d.name || d.productName).toLowerCase().includes((keyword || '').toLowerCase())
-  );
-  const totalPages = Math.ceil(filteredDevices.length / itemsPerPage);
-  const displayedDevices = filteredDevices.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
   return (
     <div className="min-h-screen bg-gradient-to-tr from-gray-50 to-blue-50 py-10 px-6 font-poppins">
       <div className="max-w-7xl mx-auto">
@@ -93,18 +90,17 @@ const ProductDetailView = () => {
 
         {loading && <p className="text-gray-600 text-lg">⏳ Đang tải dữ liệu...</p>}
         {error && <p className="text-red-600 font-medium">{error}</p>}
-        {!loading && filteredDevices.length === 0 && (
+        {!loading && !error && devices.length === 0 && (
           <p className="text-red-600 font-medium text-center py-10">Không tìm thấy thiết bị với "{keyword}"</p>
         )}
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {displayedDevices.map((device) => (
+          {devices.map((device) => (
             <div key={device.id} className="bg-white rounded-3xl shadow-md hover:shadow-xl transition-all border border-gray-200 p-5 flex flex-col relative group">
               <div className="rounded-xl overflow-hidden bg-gray-50 border mb-4">
-                <img
+                <DeviceImage
                   src={device.image}
-                  alt={device.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={device.name || device.productName}
                   className="w-full h-48 object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
@@ -146,10 +142,9 @@ const ProductDetailView = () => {
 
             <div className="md:flex gap-6">
               <div className="md:w-1/2 mb-6 md:mb-0">
-                <img
+                <DeviceImage
                   src={selectedDevice.image}
-                  alt={selectedDevice.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={selectedDevice.name || selectedDevice.productName}
                   className="w-full h-64 object-contain rounded-xl border bg-gray-50"
                 />
               </div>
@@ -172,7 +167,7 @@ const ProductDetailView = () => {
                       <input type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                     </div>
                     <div className="pt-4 text-right">
-                      <button onClick={handleRequest} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 transition shadow">
+                      <button onClick={handleRequest} disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 transition shadow">
                         <FaPaperPlane /> Gửi yêu cầu mượn
                       </button>
                     </div>
@@ -190,4 +185,3 @@ const ProductDetailView = () => {
 };
 
 export default ProductDetailView;
-  

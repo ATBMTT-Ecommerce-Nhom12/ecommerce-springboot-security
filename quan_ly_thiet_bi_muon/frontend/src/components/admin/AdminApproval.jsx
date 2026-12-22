@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FaUserCheck, FaUserTimes } from 'react-icons/fa';
 import { getApprovalsByType, updateApprovalStatus } from '../../services/admin/approvalService';
 

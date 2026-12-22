@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaCheckCircle, FaClock, FaUserAltSlash } from 'react-icons/fa';
 import ErrorReportService from '../../services/user/ErrorReportSevice';
 

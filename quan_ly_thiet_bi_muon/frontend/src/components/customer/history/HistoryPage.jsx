@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import DeviceHistory from "../DeviceHistory";
 import historyService from "../../../services/user/HistoryService";
 import errorReportService from "../../../services/user/ErrorReportSevice";
@@ -11,7 +11,7 @@ const HistoryPage = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [reason, setReason] = useState("");
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     let res = [];
     if (activeTab === "all") {
       res = await historyService.getMyHistory();
@@ -23,11 +23,11 @@ const HistoryPage = () => {
       res = await historyService.getMyErrorReportHistory();
     }
     setHistories(res || []);
-  };
+  }, [activeTab]);
 
   useEffect(() => {
     fetchData();
-  }, [activeTab]);
+  }, [fetchData]);
 
   const handleReturnDevice = async (item) => {
     try {

@@ -1,11 +1,12 @@
 spring:
   datasource:
-    url: "jdbc:mysql://localhost:3306/thietbi247"
-    username: root
-    password: 12345
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/thietbi247}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:12345}
 
   ai:
     openai:
+      # Cần đặt biến môi trường GEMINI_KEY trước khi chạy ứng dụng
       api-key: ${GEMINI_KEY}
       chat:
         base-url: https://generativelanguage.googleapis.com
@@ -19,7 +20,7 @@ spring:
     properties:
       hibernate.max_fetch_depth: 2
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
 
 server:
   port: 8081

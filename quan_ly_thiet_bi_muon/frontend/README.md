@@ -37,27 +37,25 @@ replace `my-app` with your application name
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/git/external?repository-url=https%3A%2F%2Fgithub.com%2Ftheodorusclarence%2Fvite-react-tailwind-starter)
 
 
-### Running The Application
-First, install all the dependencies,
-```bash
-npm i
-# or
-yarn
-```
-
-Then, run the development server:
+### Chạy Frontend Thiết Bị 247
 
 ```bash
-npm run dev
-# or
-yarn dev
+npm ci
+npm run lint
+npm run build
+npm run dev -- --host localhost --port 5173
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [http://localhost:5173](http://localhost:5173). Frontend mặc định gọi
+Spring Boot tại `http://localhost:8081/thietbi247/api`. Có thể đặt
+`VITE_API_BASE_URL` trong `.env.local` để đổi URL. Biến `VITE_*` được đưa
+vào bundle trình duyệt, vì vậy chỉ dùng cho cấu hình công khai.
 
-![Finished Build](https://i.imgur.com/c9P343j.png)
-
-You can start editing the page by modifying `pages/Home.jsx`. The page auto-updates as you edit the file.
+Khi frontend gọi backend khác origin, cấu hình CORS của Spring Boot phải
+cho phép đúng origin frontend và bật credentials. Vite dev và preview gửi
+CSP cùng các header bảo mật. Khi triển khai thư mục `dist`, cấu hình máy chủ
+web trả `index.html` cho các route SPA và gửi `frame-ancestors 'none'` qua
+header CSP, cùng các header còn lại trong `vite.config.mjs`.
 
 ## What's Inside
 

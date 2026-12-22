@@ -1,5 +1,4 @@
 // AdminFooter.jsx
-import React from 'react';
 
 const AdminFooter = () => {
   return (

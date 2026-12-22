@@ -18,7 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-
+import java.util.Comparator;
+import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -96,7 +98,12 @@ public class RequestBorrowService {
         Device device = deviceRepository.findById(normalizedDeviceId)
                 .orElseThrow(() -> new AppException(ErrorCode.DEVICE_NOT_EXISTS));
 
-
+        LocalDateTime now = LocalDateTime.now();
+        // Tạo RequestBorrow (user lấy từ JWT, không nhận id/status/role từ client)
+        RequestBorrow borrow = RequestBorrow.builder()
+                .user(user)
+                .borrowDate(now)
+                .borrowReason(normalizedReason)
                 .dueDate(request.getDueDate())
                 .device(device) // mỗi request chỉ 1 device
                 .build();

@@ -34,13 +34,10 @@ export const deleteDeviceApi = async (id) => {
   return res.data;
 };
 
-export const searchDevicesApi = async (keyword) => {
-  try {
-    const res = await axiosClient.get(`/admin/device/${encodeURIComponent(keyword)}`,
-      { noAuth: true });
-    return res.data.data || [];
-  } catch (error) {
-    console.error('Search devices error:', error);
-    return [];
-  }
+export const searchDevicesApi = async (keyword, signal) => {
+  const res = await axiosClient.get(`/admin/device/${encodeURIComponent(keyword)}`, {
+    noAuth: true,
+    signal,
+  });
+  return res.data.data || [];
 };

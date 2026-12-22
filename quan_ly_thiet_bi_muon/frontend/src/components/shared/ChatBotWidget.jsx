@@ -1,10 +1,11 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
+import DOMPurify from 'dompurify';
 import { FaRobot, FaTimes, FaPaperPlane, FaImage } from 'react-icons/fa';
 import ChatBotService from '../../services/admin/ChatBotService';
 
 class ChatBotWidget extends Component {
   state = {
-    open: false,
+    open: this.props.defaultOpen ?? false,
     messages: [{ from: 'bot', text: 'Xin chào! Tôi có thể giúp gì cho bạn?' }],
     input: '',
     imageFile: null,
@@ -12,29 +13,39 @@ class ChatBotWidget extends Component {
     loading: false,
   };
 
+  componentWillUnmount() {
+    const { imagePreview, messages } = this.state;
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    messages.forEach(({ image }) => {
+      if (image) URL.revokeObjectURL(image);
+    });
+  }
+
   // Chọn ảnh
   handleImageSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (this.state.imagePreview) URL.revokeObjectURL(this.state.imagePreview);
       this.setState({
         imageFile: file,
         imagePreview: URL.createObjectURL(file),
       });
+      e.target.value = '';
     }
   };
 
   // Gửi tin nhắn
   handleSend = async () => {
-    const { input, imageFile, imagePreview, messages } = this.state;
+    const { input, imageFile, imagePreview, loading } = this.state;
     const trimmedText = typeof input === 'string' ? input.trim() : '';
 
     // Nếu không có text và ảnh => không gửi
-    if (!trimmedText && !imageFile) return;
+    if (loading || (!trimmedText && !imageFile)) return;
 
     // Thêm tin nhắn của user vào chat (có ảnh thì lưu luôn link ảnh)
-    this.setState({
+    this.setState((prev) => ({
       messages: [
-        ...messages,
+        ...prev.messages,
         {
           from: 'user',
           text: trimmedText || '',
@@ -45,20 +56,23 @@ class ChatBotWidget extends Component {
       imageFile: null,
       imagePreview: null,
       loading: true,
-    });
+    }));
 
     try {
       const formData = new FormData();
-      if (trimmedText) formData.append('message', trimmedText);
+      formData.append('message', trimmedText);
       if (imageFile) formData.append('file', imageFile);
 
       const res = await ChatBotService.sendChatWithImage(formData);
 
-      // Nếu bot trả về ảnh (ví dụ res.image) thì lưu lại
       const botMessage = {
         from: 'bot',
-        text: res.reply || '',
-        image: res.image || null, // ✅ Nếu server trả URL ảnh thì gán ở đây
+        text: DOMPurify.sanitize(res.reply, {
+          ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'pre', 'code', 'blockquote'],
+          ALLOWED_ATTR: [],
+          ALLOW_ARIA_ATTR: false,
+          ALLOW_DATA_ATTR: false,
+        }),
       };
 
       this.setState((prev) => ({
@@ -98,6 +112,7 @@ class ChatBotWidget extends Component {
               </h2>
               <button
                 onClick={() => this.setState({ open: false })}
+                aria-label='Đóng chatbot'
                 className='text-gray-500 hover:text-red-500'
               >
                 <FaTimes />
@@ -140,6 +155,8 @@ class ChatBotWidget extends Component {
               ))}
             </div>
 
+            {loading && <p className='px-3 text-sm text-gray-600' role='status'>Đang gửi…</p>}
+
             {/* Preview ảnh */}
             {imagePreview && (
               <div className='p-2 border-t bg-gray-50 flex justify-center'>
@@ -172,6 +189,8 @@ class ChatBotWidget extends Component {
               </label>
               <button
                 onClick={this.handleSend}
+                disabled={loading}
+                aria-label='Gửi tin nhắn'
                 className='bg-indigo-600 text-white p-2 rounded-lg hover:bg-indigo-700'
               >
                 <FaPaperPlane />
@@ -181,6 +200,7 @@ class ChatBotWidget extends Component {
         ) : (
           <button
             onClick={() => this.setState({ open: true })}
+            aria-label='Mở chatbot'
             className='bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-4 shadow-lg'
           >
             <FaRobot className='text-xl' />

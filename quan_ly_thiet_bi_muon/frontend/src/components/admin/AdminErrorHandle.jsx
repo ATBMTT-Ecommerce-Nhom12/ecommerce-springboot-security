@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FaCheckCircle,
   FaClock,
@@ -104,7 +104,7 @@ const AdminSettings = () => {
                   {/* Thiết bị */}
                   <td className="px-4 py-4 font-medium flex items-center gap-3">
                     <img
-                      src={report.image || "/no-image.png"}
+                      src={report.image || "/favicon/favicon-96x96.png"}
                       alt="device"
                       className="w-10 h-10 rounded-lg object-cover border border-gray-200 shadow-sm"
                     />

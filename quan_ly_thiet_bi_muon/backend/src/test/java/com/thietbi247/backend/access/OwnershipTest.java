@@ -83,8 +83,10 @@ class OwnershipTest {
 
     @Test
     void ownerCreatesBorrowWithLinkedRecords() throws Exception {
+        String dueDate = java.time.LocalDateTime.now().plusDays(3)
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
         mvc.perform(post(API + "request_borrow").contentType(APPLICATION_JSON).content("""
-                {"device_id":"d1","borrowReason":"Classroom"}"""))
+                {"device_id":"d1","borrowReason":"Classroom","dueDate":"%s"}""".formatted(dueDate)))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.data.user.id").value("ua"));
         flush();
         assertThat(count("""

@@ -225,7 +225,7 @@
 
 // export default AdminUsers;
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaEdit, FaTrash, FaUserPlus } from "react-icons/fa";
 import UserService from "../../services/admin/UserService";
 

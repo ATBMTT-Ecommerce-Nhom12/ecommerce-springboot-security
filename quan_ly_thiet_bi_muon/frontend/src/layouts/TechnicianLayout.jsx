@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import TechHeader from "../components/shared/TechHeader";
 import AdminFooter from "../components/shared/AdminFooter";

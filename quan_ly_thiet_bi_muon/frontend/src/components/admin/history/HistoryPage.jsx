@@ -1,5 +1,5 @@
 // src/pages/history/HistoryPage.js
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import HistoryTable from "../HistoryTable";
 import {
   getHistoryList,

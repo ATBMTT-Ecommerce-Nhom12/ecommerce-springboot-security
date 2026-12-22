@@ -1,5 +1,5 @@
 // AdminLayout.jsx
-import React, { useState } from "react";
+import { Suspense, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import AdminHeader from "../components/shared/AdminHeader";
 import AdminFooter from "../components/shared/AdminFooter";
@@ -11,10 +11,9 @@ import {
   FaChartBar,
   FaUsers,
   FaCog,
-  FaRobot,
 } from "react-icons/fa";
 
-const AdminLayout = ({ children }) => {
+const AdminLayout = ({ children, chatOpen = false }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
 
@@ -97,8 +96,12 @@ const AdminLayout = ({ children }) => {
         }`}
       >
         <AdminHeader />
-        <main className="flex-1 overflow-y-auto">{children}</main>
-        <ChatBotWidget />
+        <main className="flex-1 overflow-y-auto">
+          <Suspense fallback={<p role="status" className="p-6">Đang tải trang…</p>}>
+            {children}
+          </Suspense>
+        </main>
+        <ChatBotWidget key={String(chatOpen)} defaultOpen={chatOpen} />
         <AdminFooter />
       </div>
 

@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiSearch, FiLogIn } from 'react-icons/fi';
 import { FaUserCircle } from 'react-icons/fa';
 import { getToken, logoutApi } from '../../services/admin/AuthService';
 import { jwtDecode } from 'jwt-decode';
-import { searchDevicesApi } from '../../services/admin/DeviceService';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -12,17 +11,10 @@ const Header = () => {
   const [username, setUsername] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const handleSearch = async (e) => {
+  const handleSearch = (e) => {
     e.preventDefault();
-    if (!searchTerm.trim()) return;
-    const devices = await searchDevicesApi(searchTerm.trim());
-    if (devices.length > 0) {
-      navigate(`/detail/${encodeURIComponent(searchTerm.trim())}`, {
-        state: { products: devices },
-      });
-    } else {
-      alert('Không tìm thấy thiết bị');
-    }
+    const keyword = searchTerm.trim();
+    if (keyword) navigate(`/detail/${encodeURIComponent(keyword)}`);
   };
 
   useEffect(() => {
@@ -86,16 +78,14 @@ const Header = () => {
 
         {/* Menu điều hướng */}
         <nav className='flex items-center space-x-6 text-sm font-medium'>
-          {['Trang chủ', 'Thiết bị', 'Liên hệ'].map((label, idx) => (
+          {[
+            { label: 'Trang chủ', path: '/' },
+            { label: 'Thiết bị', path: '/devices' },
+            { label: 'Liên hệ', path: '/contact' },
+          ].map(({ label, path }) => (
             <Link
-              key={idx}
-              to={`/${
-                label === 'Trang chủ'
-                  ? ''
-                  : label === 'Thiết bị'
-                  ? 'devices'
-                  : label.toLowerCase()
-              }`}
+              key={path}
+              to={path}
               className='text-gray-700 hover:text-indigo-600 transition-all duration-200'
             >
               {label}

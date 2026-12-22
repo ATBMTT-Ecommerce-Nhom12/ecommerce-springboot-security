@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy } from 'react';
+import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
 
 import MainLayout from './layouts/MainLayout';
 import AdminLayout from './layouts/AdminLayout';
@@ -9,7 +9,6 @@ import HomePage from './components/customer/HomePage';
 import DeviceList from './components/customer/DeviceList';
 import ProductDetail from './components/customer/ProductDetailView';
 import LoginPage from './components/auth/Login';
-import DeviceManagement from './components/customer/DeviceManagement';
 import DeviceHistory from './components/customer/history/HistoryPage';
 import DeviceReport from './components/customer/DeviceReport';
 import Notification from './components/customer/NotificationList';
@@ -17,10 +16,7 @@ import RequestBorrow from './components/customer/RequestBorrow';
 import Img from './components/customer/Img';
 import MyInfo from './components/customer/MyInfoPage.jsx';
 import AdminDashboard from './components/admin/AdminDashboard';
-import AdminDevices from './components/admin/AdminDevices';
 import AdminCategories from './components/admin/AdminCategories';
-import AdminHistoryPage from './components/admin/history/HistoryPage';
-import AdminUsers from './components/admin/AdminUsers';
 import AdminApproval from './components/admin/AdminApproval';
 import AdminSetting from './components/admin/AdminErrorHandle';
 import PrivateRoute from './components/shared/PrivateRoute';
@@ -30,9 +26,13 @@ import TechnicianTasksHistory from './components/technician/TechnicianTasksHisto
 import TechnicianToday from './components/technician/TechnicianToday';
 import TechnicianMyInfo from './components/technician/TechnicianProfile';
 
+const AdminDevices = lazy(() => import('./components/admin/AdminDevices'));
+const AdminHistoryPage = lazy(() => import('./components/admin/history/HistoryPage'));
+const AdminUsers = lazy(() => import('./components/admin/AdminUsers'));
+
 function App() {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         {/* ----------- PUBLIC PAGES ----------- */}
         <Route
@@ -141,7 +141,7 @@ function App() {
           />
 
           <Route
-            path='admin/my-info'
+            path='/admin/my-info'
             element={
               <AdminLayout>
                 <MyInfo />
@@ -197,11 +197,27 @@ function App() {
               </AdminLayout>
             }
           />
+          <Route
+            path='/admin/chatbot'
+            element={
+              <AdminLayout chatOpen>
+                <h1 className='p-6 text-2xl font-bold text-indigo-800'>Trợ lý ảo Chatbot</h1>
+              </AdminLayout>
+            }
+          />
        
         </Route>
 
         {/* ----------- AUTH ----------- */}
         <Route path='/login' element={<LoginPage />} />
+        <Route path='*' element={
+          <MainLayout>
+            <section className='mx-auto max-w-3xl px-6 py-16'>
+              <h1 className='text-2xl font-bold'>Không tìm thấy trang</h1>
+              <Link className='mt-4 inline-block text-indigo-700 underline' to='/'>Về trang chủ</Link>
+            </section>
+          </MainLayout>
+        } />
       </Routes>
     </Router>
   );

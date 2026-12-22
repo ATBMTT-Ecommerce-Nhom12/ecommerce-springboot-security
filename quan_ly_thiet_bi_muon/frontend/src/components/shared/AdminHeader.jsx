@@ -1,16 +1,12 @@
   // AdminHeader.jsx
-  import React, { useState, useEffect } from 'react';
+  import { useState } from 'react';
   import { Link, useNavigate } from 'react-router-dom';
   import { FiSettings, FiBell, FiLogOut, FiUser } from 'react-icons/fi';
   import { logoutApi, getToken } from '../../services/admin/AuthService';
 
   const AdminHeader = () => {
     const navigate = useNavigate();
-    const [token, setTokenState] = useState(null);
-
-    useEffect(() => {
-      setTokenState(getToken());
-    }, []);
+    const [token, setTokenState] = useState(() => getToken());
 
     const handleLogout = async () => {
       try {

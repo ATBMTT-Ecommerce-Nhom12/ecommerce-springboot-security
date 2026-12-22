@@ -1,9 +1,8 @@
 // pages/RequestBorrowPage.jsx
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getMyRequestBorrows } from '../../services/user/RequestBorrowService';
 import { format } from 'date-fns';
 import viLocale from 'date-fns/locale/vi';
-import { FaClock, FaCheckCircle, FaTimesCircle, FaArrowDown } from 'react-icons/fa';
 
   export default function RequestBorrowPage() {
   const [requests, setRequests] = useState([]);
@@ -25,21 +24,10 @@ import { FaClock, FaCheckCircle, FaTimesCircle, FaArrowDown } from 'react-icons/
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Chưa có';
-    return format(new Date(dateString), 'dd/MM/yyyy HH:mm', { locale: viLocale });
-  };
-
-  const getStatusBadge = (status) => {
-    const baseClass = 'px-3 py-1 text-xs font-semibold rounded-full shadow-sm';
-    switch (status) {
-      case 'PENDING':
-        return <span className={`${baseClass} bg-yellow-100 text-yellow-700`}><FaClock className="inline mr-1" /> Đang chờ</span>;
-      case 'APPROVED':
-        return <span className={`${baseClass} bg-green-100 text-green-700`}><FaCheckCircle className="inline mr-1" /> Đã duyệt</span>;
-      case 'REJECTED':
-        return <span className={`${baseClass} bg-red-100 text-red-700`}><FaTimesCircle className="inline mr-1" /> Từ chối</span>;
-      default:
-        return <span className={`${baseClass} bg-gray-100 text-gray-700`}>{status || 'Khác'}</span>;
-    }
+    const date = new Date(dateString);
+    return Number.isNaN(date.getTime())
+      ? dateString
+      : format(date, 'dd/MM/yyyy HH:mm', { locale: viLocale });
   };
 
   return (

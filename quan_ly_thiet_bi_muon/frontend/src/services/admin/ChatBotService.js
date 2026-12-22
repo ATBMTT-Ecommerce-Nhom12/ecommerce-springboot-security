@@ -1,41 +1,21 @@
 import axios from "axios";
-import { getToken } from "./AuthService";
+import { API_BASE_URL } from "../config/axiosClient";
+
+const chatClient = axios.create({ baseURL: API_BASE_URL });
 
 class ChatBotService {
-  constructor() {
-    this.API_URL = "http://localhost:8080/thietbi247/api";
-  }
-
-  // Gửi tin nhắn text
   async sendChatMessage(message) {
-    try {
-      const token = getToken();
-      const res = await axios.post(
-        `${this.API_URL}/chat_AI`,
-        { message }
-      );
-
-      const replyText =
-        res.data?.data?.message || res.data?.message || "Bot không phản hồi";
-      return { reply: replyText };
-    } catch (error) {
-      console.error("❌ Lỗi gửi tin nhắn chatbot:", error);
-      throw error;
-    }
+    const formData = new FormData();
+    formData.set("message", message);
+    return this.sendChatWithImage(formData);
   }
 
-  // Gửi ảnh + tin nhắn
   async sendChatWithImage(formData) {
-    try {
-      const res = await axios.post(`${this.API_URL}/chat_AI`, formData);
+    if (!formData.has("message")) formData.set("message", "");
 
-      const replyText =
-        res.data?.data?.message || res.data?.message || "Bot không phản hồi";
-      return { reply: replyText };
-    } catch (error) {
-      console.error("❌ Lỗi gửi ảnh chatbot:", error);
-      throw error;
-    }
+    const { data } = await chatClient.post("/chat_AI", formData);
+    const reply = data?.data?.message ?? data?.message;
+    return { reply: typeof reply === "string" && reply ? reply : "Bot không phản hồi" };
   }
 }
 

@@ -1,5 +1,5 @@
 // src/components/MyInfo.js
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { MdEmail, MdPhone, MdLocationOn, MdApartment } from "react-icons/md";
 import { FaUserShield, FaUserTie } from "react-icons/fa";
 import { getMyInfo } from "../../services/user/MyInfoService"; // import service
