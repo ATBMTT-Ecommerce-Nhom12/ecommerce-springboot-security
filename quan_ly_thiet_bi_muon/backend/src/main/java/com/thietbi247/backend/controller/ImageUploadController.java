@@ -16,12 +16,9 @@ public class ImageUploadController {
 
     ///api/images/upload
     @PostMapping("/upload")
-    public ResponseEntity<?> uploadImage(@RequestParam("file") MultipartFile file) {
-        try {
-            String imageUrl = cloudinaryService.uploadFile(file);
-            return ResponseEntity.ok(imageUrl);
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Upload failed: " + e.getMessage());
-        }
+    public ResponseEntity<?> uploadImage(@RequestParam("file") MultipartFile file) throws java.io.IOException {
+        // Errors are mapped by GlobalExceptionHandler. The response never echoes exception text.
+        String imageUrl = cloudinaryService.uploadFile(file);
+        return ResponseEntity.ok(imageUrl);
     }
 }

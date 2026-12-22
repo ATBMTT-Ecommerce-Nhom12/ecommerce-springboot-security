@@ -1,0 +1,15 @@
+﻿# [Before] FileUploadSecurityTest tren ma goc
+6/6 ca an toan file that bai tren ma goc.
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 16.77 s <<< FAILURE! -- in com.thietbi247.backend.security.FileUploadSecurityTest
+java.lang.AssertionError: Status expected:<400> but was:<200>
+java.lang.AssertionError: Status expected:<415> but was:<200>
+java.lang.AssertionError: Status expected:<413> but was:<200>
+java.lang.AssertionError: Status expected:<415> but was:<200>
+java.lang.AssertionError: Status expected:<415> but was:<200>
+[ERROR]   FileUploadSecurityTest.chatRejectsNonImageFile:86 Status expected:<415> but was:<200>
+[ERROR]   FileUploadSecurityTest.chatRejectsUnknownContentType:94 Status expected:<415> but was:<200>
+[ERROR]   FileUploadSecurityTest.nonImageUploadIsRejected:50 Status expected:<415> but was:<200>
+[ERROR]   FileUploadSecurityTest.oversizedImageIsRejected:59 Status expected:<413> but was:<200>
+[ERROR]   FileUploadSecurityTest.traversalFileNameIsRejected:68 Status expected:<400> but was:<200>
+[ERROR]   FileUploadSecurityTest.uploadFailureDoesNotLeakInternalDetails:78 Response content
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0
