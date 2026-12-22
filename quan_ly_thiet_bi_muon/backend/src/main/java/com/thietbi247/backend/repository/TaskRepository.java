@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TaskRepository  extends JpaRepository<Task, String> {
+    Optional<Task> findByTaskIdAndTechnician(String taskId, User technician);
+
     Task findByAssignedBy(User assignedBy);
 
     List<Task> findAllByTechnician(User user);

@@ -1,12 +1,17 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { logoutApi } from '../../services/admin/AuthService';
 import { FiBell, FiLogOut, FiUser } from 'react-icons/fi';
 
 const TechnicianHeader = () => {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('accessToken');
+  const handleLogout = async () => {
+    try {
+      await logoutApi();
+    } catch {
+      console.warn('Không thể thu hồi phiên trên máy chủ.');
+    }
     navigate('/login');
   };
 

@@ -13,8 +13,6 @@ public interface HistoryRepository extends JpaRepository<History, String> {
 
     List<History> findAllByApprovalIn(List<Approval> approvals);
 
-    History findByRequestBorrowId(String requestBorrowId);
-
     List<History> findAllByUserAndRequestBorrowIdIsNotNull(User user);
 
     List<History> findAllByUserAndReturnDeviceIdIsNotNull(User user);

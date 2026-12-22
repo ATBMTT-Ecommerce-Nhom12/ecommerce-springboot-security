@@ -70,52 +70,15 @@ function App() {
           }
         />
 
-         <Route
-          path='/technician'
-          element={
-            <TechnicianLayout>    
-              <TechnicianDashboard />
-            </TechnicianLayout>
-          }
-        />
-
-        <Route
-          path='technician/my-info'
-          element={ 
-            <TechnicianLayout>    
-              <TechnicianMyInfo />
-            </TechnicianLayout>
-          }
-        />
-
-        <Route
-          path='technician/tasks-history'
-          element={
-              <TechnicianLayout>    
-              <TechnicianTasksHistory />
-            </TechnicianLayout>
-          }
-        />
-
-        <Route
-          path='technician/in-progress'
-          element={
-               <TechnicianLayout>    
-              <TechnicianToday />
-            </TechnicianLayout>
-          }
-        />
+        <Route element={<PrivateRoute role="ROLE_TECHNICIAN" />}>
+          <Route path="/technician" element={<TechnicianLayout><TechnicianDashboard /></TechnicianLayout>} />
+          <Route path="/technician/my-info" element={<TechnicianLayout><TechnicianMyInfo /></TechnicianLayout>} />
+          <Route path="/technician/tasks-history" element={<TechnicianLayout><TechnicianTasksHistory /></TechnicianLayout>} />
+          <Route path="/technician/in-progress" element={<TechnicianLayout><TechnicianToday /></TechnicianLayout>} />
+        </Route>
 
         {/* ----------- PROTECTED USER PAGES ----------- */}
-        <Route element={<PrivateRoute />}>
-          <Route
-            path='/img'
-            element={
-              <MainLayout>
-                <Img />
-              </MainLayout>
-            }
-          />
+        <Route element={<PrivateRoute role="ROLE_EMPLOYEE" />}>
           <Route
             path='/my-info'
             element={
@@ -159,7 +122,15 @@ function App() {
         </Route>
 
         {/* ----------- ADMIN PAGES ----------- */}
-        <Route element={<PrivateRoute admin />}>
+        <Route element={<PrivateRoute role="ROLE_ADMIN" />}>
+          <Route
+            path='/img'
+            element={
+              <MainLayout>
+                <Img />
+              </MainLayout>
+            }
+          />
           <Route
             path='/admin'
             element={

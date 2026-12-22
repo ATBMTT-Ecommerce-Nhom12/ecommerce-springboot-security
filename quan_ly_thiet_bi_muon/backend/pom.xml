@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <argLine/>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <spring-ai.version>1.0.0</spring-ai.version>
     </properties>
@@ -113,6 +114,16 @@
 
         <!-- Test -->
         <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
@@ -121,6 +132,14 @@
 
     <build>
         <plugins>
+            <!-- Load Mockito at startup on JDKs that disallow dynamic agent attachment. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

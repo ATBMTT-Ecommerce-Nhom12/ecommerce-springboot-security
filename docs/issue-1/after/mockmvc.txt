@@ -1,0 +1,34 @@
+[After]  AccessControlRegressionTest   /   MockMvc + H2
+Backend    fe9847917bc53728814b9d4c30f385246bb15d47
+
+actor | request or event | request body | HTTP or result | response body or database snapshot
+
+ACL | alice | POST /api/admin/return_device | {"requestBorrow_id":"bb"} | 404 | {"code":1005,"message":"Resource not found","status":"NOT_FOUND","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | DB return_device | - | flush | hb.changed=0 approvals=4 histories=4
+ACL | alice | POST /api/admin/error_report | {"requestBorrow_id":"bb"} | 404 | {"code":1005,"message":"Resource not found","status":"NOT_FOUND","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | DB error_report | - | flush | hb.changed=0 approvals=4 histories=4
+ACL | alice | DELETE /api/admin/notification/nb | - | 404 | {"code":1005,"message":"Resource not found","status":"NOT_FOUND","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | DELETE /api/admin/request_borrow/pb | - | 404 | {"code":1005,"message":"Resource not found","status":"NOT_FOUND","timestamp":"21:00:39 15-12-2026"}
+ACL | tech | GET /api/admin/history/my-error-report | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/history/myInfo | - | 200 | {"code":1000,"message":"Get History successfully","status":"OK","data":[{"id":"hpa","borrowDate":"2026-01-12T10:00:00","returnDate":null,"errorDate":null,"user":{"id":"ua","userName":"alice","email":null,"phone":null,"address":null,"room":null,"roles":null},"device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null},"approval":{"id":"apa","status":"PENDING","type":"REQUEST_BORROW","requestDate":"2026-01-12T10:00:00","requestBorrowId":"pa","device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null}}},{"id":"ha","borrowDate":"2026-01-10T09:00:00","returnDate":null,"errorDate":null,"user":{"id":"ua","userName":"alice","email":null,"phone":null,"address":null,"room":null,"roles":null},"device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null},"approval":{"id":"aa","status":"APPROVED","type":"REQUEST_BORROW","requestDate":"2026-01-10T09:00:00","requestBorrowId":"ba","device":{"id":"d1","productName":"Test laptop","status":null,"image":null,"quantity":4,"description":null,"categoryId":null}}}],"timestamp":"21:00:39 15-12-2026"}
+ACL | alice | PUT /api/admin/approval | {"id":"apb","status":"APPROVED"} | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/history | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/approval | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/return_device | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | DELETE /api/admin/return_device | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/task/history | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/notification | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | GET /api/admin/request_borrow | - | 403 | {"code":1003,"message":"You don't have permission","status":"FORBIDDEN","timestamp":"21:00:39 15-12-2026"}
+ACL | alice | SERVICE deleteNotification(nb) | - | AppException | nb.rows=1
+ACL | guest | GET /api/admin/history/myInfo | - | 401 | {"code":1001,"message":"Unauthenticated","status":"UNAUTHORIZED","timestamp":"21:00:39 15-12-2026"}
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.444 s -- in com.thietbi247.backend.access.JwtAccessTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.959 s -- in com.thietbi247.backend.access.AccessControlRegressionTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.884 s -- in com.thietbi247.backend.access.UrlAuthorizationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.153 s -- in com.thietbi247.backend.access.ConcurrentDecisionTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.909 s -- in com.thietbi247.backend.access.OwnershipTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.936 s -- in com.thietbi247.backend.BackendApplicationTests
+[INFO] Tests run: 74, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.784 s
+[INFO] Finished at: 2026-12-15T21:00:43+07:00

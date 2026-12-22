@@ -1,7 +1,5 @@
 package com.thietbi247.backend.controller;
 
-import com.nimbusds.jose.JOSEException;
-import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.constant.SuccessCode;
 import com.thietbi247.backend.dto.request.AuthenticationRequest;
 import com.thietbi247.backend.dto.request.IntrospectRequest;
@@ -20,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.text.ParseException;
 
 @RestController
 @RequestMapping("api/auth")
@@ -35,13 +32,13 @@ public class AuthenticationController {
     }
 
     @PostMapping("/introspect")
-    public ResponseEntity<IntrospectResponse> introspect(@RequestBody IntrospectRequest request) throws ParseException, JOSEException {
+    public ResponseEntity<IntrospectResponse> introspect(@RequestBody IntrospectRequest request) {
         var data = service.introspect(request);
         return ApiResponseUtil.success(data, SuccessCode.LOGIN_SUCCESSFUL);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {
+    public ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutRequest request) {
         service.logout(request);
         return ApiResponseUtil.success(SuccessCode.LOGOUT_SUCCESSFUL);
     }

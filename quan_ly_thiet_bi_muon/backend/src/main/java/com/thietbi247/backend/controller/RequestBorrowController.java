@@ -12,13 +12,11 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/admin/request_borrow")
@@ -28,9 +26,7 @@ public class RequestBorrowController {
 
     @PostMapping
     public ResponseEntity<RequestBorrowResponse> createRequestBorrow(@Valid @RequestBody RequestBorowRequest request) {
-        log.info(request.toString());
         RequestBorrowResponse data = service.createRequestBorrow(request);
-        log.info(data.toString());
         return ApiResponseUtil.success(data, SuccessCode.REQUEST_BORROW_CREATED);
     }
 
