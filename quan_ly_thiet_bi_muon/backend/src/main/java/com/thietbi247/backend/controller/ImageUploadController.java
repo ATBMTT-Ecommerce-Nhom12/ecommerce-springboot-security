@@ -24,13 +24,6 @@ public class ImageUploadController {
     private final SafePathService safePathService;
 
     @PostMapping("/upload")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file) {
-        safePathService.validateUploadedImage(file);
-        try {
-            String imageUrl = cloudinaryService.uploadFile(file);
-            return ResponseEntity.ok(imageUrl);
 
-        }
     }
 }

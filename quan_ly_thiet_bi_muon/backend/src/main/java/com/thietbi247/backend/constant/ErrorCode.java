@@ -42,10 +42,7 @@ public enum ErrorCode {
     UNAUTHORIZED(1003, "You don't have permission", HttpStatus.FORBIDDEN),// Không đủ quyền
     APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST),
 
-    INVALID_FILE_PATH(1011, "Invalid or unsafe file path", HttpStatus.BAD_REQUEST),
-    INVALID_FILE_TYPE(1012, "Unsupported or invalid file content", HttpStatus.BAD_REQUEST),
-    FILE_NOT_FOUND(1013, "Requested file not found", HttpStatus.NOT_FOUND),
-    FILE_UPLOAD_FAILED(1014, "File upload failed", HttpStatus.INTERNAL_SERVER_ERROR);
+
 
 
     int code;

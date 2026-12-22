@@ -22,6 +22,8 @@
         <argLine/>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <spring-ai.version>1.0.0</spring-ai.version>
+        <!-- CVE-2025-48924: the 3.5.x BOM still pins commons-lang3 3.17.0. -->
+        <commons-lang3.version>3.18.0</commons-lang3.version>
     </properties>
 
     <dependencyManagement>
@@ -134,15 +136,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
-        </dependency>
+
     </dependencies>
 
     <build>

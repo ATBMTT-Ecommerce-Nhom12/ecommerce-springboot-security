@@ -1,0 +1,12 @@
+﻿# [After] mvnw test - sau khi sua
+[INFO] Building backend 0.0.1-SNAPSHOT
+[WARNING] /E:/ecommerce-springboot-security-main/quan_ly_thiet_bi_muon/backend/src/main/java/com/thietbi247/backend/entity/Notification.java:[33,13] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.97 s -- in com.thietbi247.backend.access.AccessControlRegressionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.454 s -- in com.thietbi247.backend.access.ConcurrentDecisionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.210 s -- in com.thietbi247.backend.access.JwtAccessTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.141 s -- in com.thietbi247.backend.access.OwnershipTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.561 s -- in com.thietbi247.backend.access.UrlAuthorizationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.878 s -- in com.thietbi247.backend.BackendApplicationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.200 s -- in com.thietbi247.backend.security.FileUploadSecurityTest
+[INFO] Tests run: 81, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

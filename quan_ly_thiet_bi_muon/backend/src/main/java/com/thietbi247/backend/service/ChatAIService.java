@@ -2,8 +2,7 @@ package com.thietbi247.backend.service;
 
 import com.thietbi247.backend.constant.ErrorCode;
 import com.thietbi247.backend.dto.responsitory.ChatAIReponse;
-import com.thietbi247.backend.exception.AppException;
-import com.thietbi247.backend.util.HtmlSanitizerUtil;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.content.Media;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,13 +22,7 @@ public class ChatAIService {
     );
 
     private final ChatClient chatClient;
-    private final String configuredApiKey;
 
-    @Autowired
-    public ChatAIService(ChatClient.Builder builder,
-                         @Value("${spring.ai.openai.api-key:}") String configuredApiKey) {
-        this.chatClient = builder.build();
-        this.configuredApiKey = configuredApiKey;
     }
 
     public ChatAIService(ChatClient.Builder builder) {
@@ -60,10 +53,7 @@ public class ChatAIService {
                 .system(systemPrompt);
 
         if (file != null && !file.isEmpty()) {
-            String contentType = file.getContentType();
-            if (contentType == null || !ALLOWED_IMAGE_MIME_TYPES.contains(contentType.toLowerCase())) {
-                throw new AppException(ErrorCode.INVALID_REQUEST);
-            }
+
             Media media = Media.builder()
                     .mimeType(MimeTypeUtils.parseMimeType(contentType))
                     .data(file.getResource())

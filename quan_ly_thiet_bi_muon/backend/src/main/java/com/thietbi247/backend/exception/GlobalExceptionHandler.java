@@ -6,8 +6,11 @@ import com.thietbi247.backend.dto.responsitory.ApiResponse;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.LocalDateTime;
 
@@ -28,6 +31,7 @@ public class GlobalExceptionHandler {
                 .build();
 
 
+
         ErrorCode error = ErrorCode.UNAUTHORIZED;
         ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(error.getCode())
@@ -46,5 +50,6 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(response);
     }
+
 
 }

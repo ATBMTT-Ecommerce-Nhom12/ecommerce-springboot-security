@@ -1,0 +1,2 @@
+﻿# [After] npm run build - tren cay ma remote
+Vite 7.3.7, 2081 module, dist/index.html 1.82 kB, index-B0mzW80c.js 477.40 kB, index-D2az7Yq3.css 47.28 kB

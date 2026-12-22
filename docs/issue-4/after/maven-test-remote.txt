@@ -1,0 +1,6 @@
+﻿[INFO] Building backend 0.0.1-SNAPSHOT
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation:
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.11 s -- in com.thietbi247.backend.BackendApplicationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.025 s -- in com.thietbi247.backend.security.FileUploadSecurityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
