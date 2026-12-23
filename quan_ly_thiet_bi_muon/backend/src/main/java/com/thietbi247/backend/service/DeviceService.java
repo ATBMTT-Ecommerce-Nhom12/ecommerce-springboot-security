@@ -63,33 +63,11 @@ public class DeviceService {
         repository.save(device);
     }
 
-    // [CODE CU - BEFORE FIX Task #2]
-    // public List<DeviceResponse> getDeviceByName(String name){
-    //     List<Device> devices = repository.findByProductNameContainingIgnoreCase(name);
-    //     if (devices.isEmpty()){
-    //         throw new AppException(ErrorCode.DEVICE_NOT_EXISTS);
-    //     }
-    //     return devices.stream().map(mapper::toDeviceResponse).collect(Collectors.toList());
-    // }
+    // Loại bỏ ký tự zero-width/điều khiển và chặn lặp wildcard (_ hoặc % >= 3 lần) để chống LIKE-wildcard DoS
     private static final Pattern ZERO_WIDTH_AND_CONTROL_PATTERN = Pattern.compile("[\\u200B-\\u200D\\uFEFF\\p{Cntrl}]");
     private static final Pattern REPEATED_WILDCARD_PATTERN = Pattern.compile("(?:_{3,}|%{3,})");
 
-    // [CODE CO BAN - BASIC FIX Task #2]
-    // public List<DeviceResponse> getDeviceByName(String name){
-    //     if (name == null || name.trim().isEmpty()) {
-    //         throw new IllegalArgumentException("Từ khóa tìm kiếm thiết bị không được để trống hoặc chỉ chứa khoảng trắng");
-    //     }
-    //     String normalizedName = name.trim();
-    //     if (normalizedName.length() > 100) {
-    //         throw new IllegalArgumentException("Từ khóa tìm kiếm thiết bị không được vượt quá 100 ký tự");
-    //     }
-    //     List<Device> devices = repository.findByProductNameContainingIgnoreCase(normalizedName);
-    //     if (devices.isEmpty()){
-    //         throw new AppException(ErrorCode.DEVICE_NOT_EXISTS);
-    //     }
-    //     return devices.stream().map(mapper::toDeviceResponse).collect(Collectors.toList());
-    // }
-    // [CODE NANG CAO - ADVANCED FIX Task #2] Loại bỏ ký tự zero-width/control, giữ trim & giới hạn 100 ký tự, và chặn lặp wildcard (_ hoặc % >= 3 lần)
+    // Chuẩn hóa và kiểm tra từ khóa tìm kiếm trước khi truy vấn DB
     public List<DeviceResponse> getDeviceByName(String name){
         if (name == null) {
             throw new IllegalArgumentException("Từ khóa tìm kiếm thiết bị không được để trống");

@@ -28,26 +28,7 @@ public class GlobalExceptionHandler {
         return ApiResponseUtil.error(ErrorCode.UNAUTHORIZED);
     }
 
-    // [CODE CU - BEFORE FIX Task #2]
-    // @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    // ResponseEntity<ApiResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-    //     String errorKey = exception.getBindingResult().getFieldError().getDefaultMessage();
-    //     ErrorCode errorCode;
-    //     try {
-    //         errorCode = ErrorCode.valueOf(errorKey);//Nếu message thì map sang enum
-    //     } catch (IllegalArgumentException e) {
-    //         errorCode = ErrorCode.INVALID_REQUEST;
-    //     }
-    //     ApiResponse response = ApiResponse.builder()
-    //             .code(errorCode.getCode())
-    //             .message(errorCode.getMessage())
-    //             .status(errorCode.getStatus())
-    //             .timestamp(LocalDateTime.now())
-    //             .build();
-    //
-    //     return ResponseEntity.badRequest().body(response);
-    // }
-    // [CODE MOI - AFTER FIX Task #2]
+    // Chuẩn hóa lỗi validation DTO thành HTTP 400 kèm danh sách fieldErrors
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse<Map<String, String>>> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
@@ -88,7 +69,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
-    // [CODE MOI - AFTER FIX Task #2]
+    // Chuẩn hóa lỗi tham số không hợp lệ từ tầng service thành HTTP 400
     @ExceptionHandler(value = IllegalArgumentException.class)
     ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(IllegalArgumentException exception) {
         ApiResponse<Void> response = ApiResponse.<Void>builder()
@@ -100,9 +81,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
-    // [CODE CO BAN - BASIC FIX Task #2]
-    // (Chưa có handler riêng cho HttpMessageNotReadableException — lỗi parse JSON / Type Confusion / sai định dạng dueDate bị rơi vào lỗi mặc định)
-    // [CODE NANG CAO - ADVANCED FIX Task #2] Bắt lỗi parse JSON / Type Confusion / sai định dạng dueDate và trả về 400 Bad Request thống nhất, không lộ stack trace
+    // Bắt lỗi parse JSON / Type Confusion / sai định dạng dueDate và trả về 400 Bad Request, không lộ stack trace
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         ApiResponse<Void> response = ApiResponse.<Void>builder()
