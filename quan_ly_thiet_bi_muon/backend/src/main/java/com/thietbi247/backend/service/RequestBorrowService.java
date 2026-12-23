@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,72 +37,25 @@ public class RequestBorrowService {
     HistoryRepository historyRepository;
     DeviceRepository deviceRepository;
 
-    private static final Pattern ZERO_WIDTH_AND_CONTROL_PATTERN = Pattern.compile("[\\u200B-\\u200D\\uFEFF\\p{Cntrl}]");
-    private static final Pattern DANGEROUS_REASON_PATTERN = Pattern.compile("(?i)(<\\s*/?\\s*script|javascript:|onerror\\s*=|onload\\s*=)");
-
     @PreAuthorize("hasRole('EMPLOYEE')")
     public RequestBorrowResponse createRequestBorrow(RequestBorowRequest request) {
         // Lấy user hiện tại
         User user = currentUser.require();
 
-        // [CODE CU - BEFORE FIX Task #2]
-        // // Kiểm tra device_id
-        // if (request.getDevice_id() == null || request.getDevice_id().isEmpty()) {
-        //     throw new AppException(ErrorCode.DEVICE_NOT_EXISTS);
-        // }
-        //
-        // // Lấy device
-        // Device device = deviceRepository.findById(request.getDevice_id())
-        //         .orElseThrow(() -> new AppException(ErrorCode.DEVICE_NOT_EXISTS));
-        //
-        // // Tạo RequestBorrow
-        // RequestBorrow borrow = RequestBorrow.builder()
-        //         .user(user)
-        //         .borrowDate(LocalDateTime.now())
-        //         .borrowReason(request.getBorrowReason())
-        //         .dueDate(request.getDueDate())
-        //         .device(device) // mỗi request chỉ 1 device
-        //         .build();
-        // [CODE CO BAN - BASIC FIX Task #2]
-        // // Chuẩn hóa và kiểm tra device_id / borrowReason trước khi truy vấn
-        // String normalizedDeviceId = request.getDevice_id() != null ? request.getDevice_id().trim() : "";
-        // String normalizedReason = request.getBorrowReason() != null ? request.getBorrowReason().trim() : "";
-        // if (normalizedDeviceId.isEmpty()) {
-        //     throw new IllegalArgumentException("Mã thiết bị (device_id) không được để trống");
-        // }
-        // if (normalizedReason.isEmpty()) {
-        //     throw new IllegalArgumentException("Lý do mượn không được để trống");
-        // }
-        // [CODE NANG CAO - ADVANCED FIX Task #2] Làm sạch ký tự zero-width/control và chặn chuỗi chỉ gồm chữ số hoặc chuỗi script nguy hiểm
-        String normalizedDeviceId = request.getDevice_id() != null
-                ? ZERO_WIDTH_AND_CONTROL_PATTERN.matcher(request.getDevice_id()).replaceAll("").trim()
-                : "";
-        String normalizedReason = request.getBorrowReason() != null
-                ? ZERO_WIDTH_AND_CONTROL_PATTERN.matcher(request.getBorrowReason()).replaceAll("").trim()
-                : "";
-        if (normalizedDeviceId.isEmpty()) {
-            throw new IllegalArgumentException("Mã thiết bị (device_id) không được để trống");
-        }
-        if (normalizedReason.isEmpty()) {
-            throw new IllegalArgumentException("Lý do mượn không được để trống hoặc chỉ chứa ký tự điều khiển/khoảng trắng");
-        }
-        if (normalizedReason.matches("^\\d+$")) {
-            throw new IllegalArgumentException("Lý do mượn không được chỉ gồm chữ số");
-        }
-        if (DANGEROUS_REASON_PATTERN.matcher(normalizedReason).find()) {
-            throw new IllegalArgumentException("Lý do mượn chứa nội dung không hợp lệ");
+        // Kiểm tra device_id
+        if (request.getDevice_id() == null || request.getDevice_id().isEmpty()) {
+            throw new AppException(ErrorCode.DEVICE_NOT_EXISTS);
         }
 
         // Lấy device
-        Device device = deviceRepository.findById(normalizedDeviceId)
+        Device device = deviceRepository.findById(request.getDevice_id())
                 .orElseThrow(() -> new AppException(ErrorCode.DEVICE_NOT_EXISTS));
 
         LocalDateTime now = LocalDateTime.now();
-        // Tạo RequestBorrow (user lấy từ JWT, không nhận id/status/role từ client)
         RequestBorrow borrow = RequestBorrow.builder()
                 .user(user)
                 .borrowDate(now)
-                .borrowReason(normalizedReason)
+                .borrowReason(request.getBorrowReason())
                 .dueDate(request.getDueDate())
                 .device(device) // mỗi request chỉ 1 device
                 .build();

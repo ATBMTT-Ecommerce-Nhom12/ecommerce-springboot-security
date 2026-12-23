@@ -46,26 +46,6 @@ public class DeviceController {
         return ApiResponseUtil.success(SuccessCode.DEVICE_DELETED);
     }
 
-    // [CODE CU - BEFORE FIX Task #2]
-    // @GetMapping("{name}")
-    // public ResponseEntity<List<DeviceResponse>> getDevice(@PathVariable String name) {
-    //     List<DeviceResponse> data = deviceService.getDeviceByName(name);
-    //     return ApiResponseUtil.success(data, SuccessCode.GET_DEVICE);
-    // }
-    // [CODE CO BAN - BASIC FIX Task #2]
-    // @GetMapping("{name}")
-    // public ResponseEntity<List<DeviceResponse>> getDevice(@PathVariable String name) {
-    //     if (name == null || name.trim().isEmpty()) {
-    //         throw new IllegalArgumentException("Từ khóa tìm kiếm thiết bị không được để trống hoặc chỉ chứa khoảng trắng");
-    //     }
-    //     String normalizedName = name.trim();
-    //     if (normalizedName.length() > 100) {
-    //         throw new IllegalArgumentException("Từ khóa tìm kiếm thiết bị không được vượt quá 100 ký tự");
-    //     }
-    //     List<DeviceResponse> data = deviceService.getDeviceByName(normalizedName);
-    //     return ApiResponseUtil.success(data, SuccessCode.GET_DEVICE);
-    // }
-    // [CODE NANG CAO - ADVANCED FIX Task #2] Ủy quyền chuẩn hóa zero-width/control chars, chặn lặp wildcard và kiểm tra độ dài về DeviceService
     @GetMapping("{name}")
     public ResponseEntity<List<DeviceResponse>> getDevice(@PathVariable String name) {
         List<DeviceResponse> data = deviceService.getDeviceByName(name);
