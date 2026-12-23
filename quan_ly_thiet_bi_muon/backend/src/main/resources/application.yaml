@@ -22,6 +22,18 @@ spring:
     hibernate:
       ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
 
+  # [AFTER - Task DoS] Giới hạn kích thước file/request multipart nhằm chống cạn kiệt RAM/ổ đĩa khi upload lớn
+  servlet:
+    multipart:
+      max-file-size: ${SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE:5MB}
+      max-request-size: ${SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE:6MB}
+
+  # [AFTER - Task DoS] Giới hạn thời gian chờ kết nối/đọc khi gọi dịch vụ AI bên ngoài (Gemini)
+  http:
+    client:
+      connect-timeout: ${GEMINI_CONNECT_TIMEOUT:5s}
+      read-timeout: ${GEMINI_READ_TIMEOUT:30s}
+
 server:
   port: 8081
   servlet:
@@ -29,4 +41,17 @@ server:
 
 jwt:
   signer_key: ${JWT_SIGNER_KEY:}
+
+# [AFTER - Task DoS] Timeout (ms) cho Cloudinary SDK khi tải ảnh lên
+cloudinary:
+  timeout-ms: ${CLOUDINARY_TIMEOUT_MS:10000}
+
+# [AFTER - Task DoS] Cấu hình ngưỡng Token Bucket cho RateLimitFilter
+app:
+  rate-limit:
+    auth-token-capacity: ${RATE_LIMIT_AUTH_TOKEN_CAPACITY:10}
+    chat-ai-capacity: ${RATE_LIMIT_CHAT_AI_CAPACITY:10}
+    device-get-capacity: ${RATE_LIMIT_DEVICE_GET_CAPACITY:60}
+    refill-period-seconds: ${RATE_LIMIT_REFILL_PERIOD_SECONDS:60}
+    bucket-ttl-millis: ${RATE_LIMIT_BUCKET_TTL_MILLIS:600000}
 

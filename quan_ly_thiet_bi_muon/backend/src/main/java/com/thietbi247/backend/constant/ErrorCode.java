@@ -42,7 +42,9 @@ public enum ErrorCode {
     LOGIN_FAIL(1001, "Login fail", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(1001, "Unauthenticated", HttpStatus.UNAUTHORIZED), // Chưa đăng nhập
     UNAUTHORIZED(1003, "You don't have permission", HttpStatus.FORBIDDEN),// Không đủ quyền
-    APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST);
+    APPROVAL_TYPE_INVALID(1004, "Approval type is invalid", HttpStatus.BAD_REQUEST),
+    // [AFTER - Task DoS] Mã lỗi chuẩn HTTP 429 khi client vượt quá giới hạn tần suất request
+    TOO_MANY_REQUESTS(1012, "Too many requests. Please try again later.", HttpStatus.TOO_MANY_REQUESTS);
 
 
     int code;
