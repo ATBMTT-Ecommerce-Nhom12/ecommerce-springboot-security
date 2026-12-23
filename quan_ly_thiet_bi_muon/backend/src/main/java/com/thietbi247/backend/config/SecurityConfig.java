@@ -47,6 +47,21 @@ public class SecurityConfig {
         this.securityAuditFilter = securityAuditFilter;
     }
 
+    /* [BEFORE - CODE CŨ (commit d5f4886)]:
+     * Lỗi phân quyền nghiêm trọng: mở permitAll() cho cả endpoint ghi của quản trị,
+     * khiến khách chưa đăng nhập vẫn gọi POST /api/admin/category trả HTTP 201 tạo danh mục mới.
+     *
+     * private final String[] POST_PUBLIC_ENDPOINTS = {
+     *         "/api/admin/category",
+     *         "/api/admin/device",
+     *         "/api/admin/employee",
+     *         "/api/auth/token",
+     *         "/api/auth/introspect",
+     *         "/api/auth/logout",
+     *         "/api/chat_AI"
+     * };
+     */
+    // [AFTER - ĐÃ FIX (Issue #5)]: Gỡ bỏ /api/admin/category, /device, /employee khỏi danh sách công khai
     private static final String[] POST_PUBLIC_ENDPOINTS = {
             "/api/auth/token",
             "/api/auth/introspect",
@@ -62,6 +77,24 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        /* [BEFORE - CODE CŨ (commit d5f4886)]:
+         * Không khóa /actuator/** và /api/images/upload cho ROLE_ADMIN (chỉ .anyRequest().authenticated()
+         * nên nhân viên EMPLOYEE đọc được /actuator/env, /actuator/beans và upload được tệp lên Cloudinary).
+         * Chưa gắn SecurityAccessDeniedHandler (403) và SecurityAuditFilter (ghi log bảo mật).
+         *
+         * http.csrf(AbstractHttpConfigurer::disable)
+         *         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+         *         .authorizeHttpRequests(requests -> requests
+         *                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+         *                 .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
+         *                 .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
+         *                 .anyRequest().authenticated())
+         *         .oauth2ResourceServer(oauth2 -> oauth2
+         *                 .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+         *                 .jwt(jwt -> jwt.decoder(customJwtDecoder).jwtAuthenticationConverter(converter())));
+         */
+        // [AFTER - ĐÃ FIX (Issue #5)]: Khóa /actuator/**, /api/admin/**, /api/images/upload cho ROLE_ADMIN
+        // và gắn JwtAuthenticationEntryPoint (401), SecurityAccessDeniedHandler (403), SecurityAuditFilter.
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))

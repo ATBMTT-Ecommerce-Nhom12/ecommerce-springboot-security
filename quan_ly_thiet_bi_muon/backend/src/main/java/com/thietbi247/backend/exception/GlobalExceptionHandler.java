@@ -23,6 +23,18 @@ public class GlobalExceptionHandler {
 
     private final SecurityAuditLogger securityAuditLogger;
 
+    /* [BEFORE - CODE CŨ (commit d5f4886)]:
+     * Luôn trả ResponseEntity.badRequest() (HTTP 400) cho cả AppException lẫn AuthorizationDeniedException
+     * (thay vì HTTP 403 Forbidden), và hoàn toàn KHÔNG ghi nhật ký bảo mật khi bị từ chối quyền hoặc lỗi validation.
+     *
+     * @ExceptionHandler(value = AuthorizationDeniedException.class)
+     * ResponseEntity<ApiResponse> handleAuthorizationDeniedException(AuthorizationDeniedException exception) {
+     *     ErrorCode error = ErrorCode.UNAUTHORIZED;
+     *     ...
+     *     return ResponseEntity.badRequest().body(apiResponse); // Sai mã 400 thay vì 403, 0 dòng log
+     * }
+     */
+    // [AFTER - ĐÃ FIX (Issue #5)]: Trả đúng HTTP status (403/401/400/404) và ghi log ACCESS_DENIED / VALIDATION_FAILURE
     @ExceptionHandler(value = AppException.class)
     ResponseEntity<ApiResponse<?>> handleAppException(AppException exception) {
         ErrorCode error = exception.getError();

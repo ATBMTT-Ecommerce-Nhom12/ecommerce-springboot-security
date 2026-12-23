@@ -27,6 +27,13 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
+        /* [BEFORE - CODE CŨ (commit d5f4886)]:
+         * Trả nhầm ErrorCode.UNAUTHORIZED (HTTP 403) cho khách chưa đăng nhập thay vì 401
+         * và không ghi nhận bất kỳ nhật ký bảo mật nào.
+         *
+         * ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
+         */
+        // [AFTER - ĐÃ FIX (Issue #5)]: Ghi log UNAUTHORIZED_ACCESS và trả đúng HTTP 401 Unauthorized
         securityAuditLogger.logEvent(
                 SecurityEventType.UNAUTHORIZED_ACCESS,
                 Severity.MEDIUM,
